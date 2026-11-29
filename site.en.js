@@ -781,33 +781,44 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   try{var t=null;new MutationObserver(function(){clearTimeout(t);t=setTimeout(apply,50)}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 })();
 
-/* 지구본 클릭 → 한국어 / English 선택 메뉴 */
+/* 지구본: 마우스를 올리면 한국어 / English 선택창 (터치 기기는 탭) */
 (function(){
   if(window.__langMenu)return;window.__langMenu=1;
-  var menu=null;
-  function close(){if(menu){menu.remove();menu=null}}
+  var menu=null,timer=null,canHover=window.matchMedia('(hover:hover)').matches;
+  function kill(){clearTimeout(timer);timer=null}
+  function close(){kill();if(menu){var m=menu;menu=null;m.style.opacity='0';m.style.transform='translateY(-4px)';setTimeout(function(){m.remove()},140)}}
+  function later(){kill();timer=setTimeout(close,180)}
   function url(en){
     var p=location.pathname,isEn=/^\/en(\/|$)/.test(p);
     var base=isEn?(p.replace(/^\/en/,'')||'/'):p;
     return (en?('/en'+(base==='/'?'/':base)):base)+location.search+location.hash;
   }
   function open(a){
-    close();
+    kill();if(menu)return;
     var isEn=/^\/en(\/|$)/.test(location.pathname),r=a.getBoundingClientRect();
     menu=document.createElement('div');menu.id='lang-menu';menu.setAttribute('role','menu');
-    menu.style.cssText='position:fixed;z-index:2147483000;top:'+(r.bottom+8)+'px;right:'+Math.max(8,document.documentElement.clientWidth-r.right)+'px;min-width:132px;padding:6px;border-radius:14px;background:#111;border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 32px rgba(0,0,0,.35);font:500 14px/1 Paperlogy,SuitKo,Paperozi,sans-serif';
+    menu.style.cssText='position:fixed;z-index:2147483000;top:'+(r.bottom-2)+'px;right:'+Math.max(8,document.documentElement.clientWidth-r.right-6)+'px;padding-top:10px;opacity:0;transform:translateY(-4px);transition:opacity .14s ease,transform .14s ease';
+    var box=document.createElement('div');
+    box.style.cssText='min-width:132px;padding:6px;border-radius:14px;background:#111;border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 32px rgba(0,0,0,.35);font:500 14px/1 Paperlogy,SuitKo,Paperozi,sans-serif';
     [['한국어',false],['English',true]].forEach(function(o){
       var cur=o[1]===isEn,l=document.createElement('a');
       l.href=url(o[1]);l.textContent=o[0];l.setAttribute('role','menuitem');if(cur)l.setAttribute('aria-current','true');
-      l.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 12px;border-radius:9px;text-decoration:none;color:'+(cur?'#fff':'rgba(255,255,255,.62)')+';background:'+(cur?'rgba(255,255,255,.1)':'transparent')+';font-weight:'+(cur?'700':'500');
+      l.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 12px;border-radius:9px;text-decoration:none;transition:background .12s;color:'+(cur?'#fff':'rgba(255,255,255,.62)')+';background:'+(cur?'rgba(255,255,255,.1)':'transparent')+';font-weight:'+(cur?'700':'500');
       if(cur)l.innerHTML+='<span style="font-size:12px">✓</span>';
-      menu.appendChild(l);
+      else{l.onmouseenter=function(){l.style.background='rgba(255,255,255,.08)';l.style.color='#fff'};l.onmouseleave=function(){l.style.background='transparent';l.style.color='rgba(255,255,255,.62)'}}
+      box.appendChild(l);
     });
+    menu.appendChild(box);
+    menu.addEventListener('mouseenter',kill);menu.addEventListener('mouseleave',later);
     document.body.appendChild(menu);
+    requestAnimationFrame(function(){if(menu){menu.style.opacity='1';menu.style.transform='none'}});
   }
+  function lang(t){return t.closest&&t.closest('header nav a.lang')}
+  document.addEventListener('mouseover',function(e){if(canHover&&lang(e.target))open(lang(e.target))});
+  document.addEventListener('mouseout',function(e){if(canHover&&lang(e.target)&&!(e.relatedTarget&&menu&&menu.contains(e.relatedTarget)))later()});
   document.addEventListener('click',function(e){
-    var a=e.target.closest&&e.target.closest('header nav a.lang');
-    if(a){e.preventDefault();e.stopPropagation();menu?close():open(a);return}
+    var a=lang(e.target);
+    if(a){e.preventDefault();e.stopPropagation();if(canHover){open(a)}else{menu?close():open(a)}return}
     if(menu&&!menu.contains(e.target))close();
   },true);
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
