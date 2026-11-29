@@ -8,7 +8,9 @@
     items:[
       ['Photo','Match & event photography','From the deciding play to the bench and the stands, we capture the story of a tournament, team or athlete in a single frame.'],
       ['Video','Match & highlight film','Match films, highlights and event sketches, produced in-house from planning to final edit.'],
-      ['Branding','Tournament & team identity','Logos, visual identities and brand design for tournaments, teams and leagues.'],
+      ['Broadcasting','Live match broadcast','Live broadcast of tournament and league matches, run on site from camera setup and graphics to the live feed.'],
+      ['Branding','Tournament & team identity','Logos, visual identities and brand guidelines for tournaments, teams and leagues.'],
+      ['Design','Graphic & content design','Posters, social cards, broadcast graphics and other visuals that give a tournament or team a consistent look.'],
       ['YouTube Content','YouTube channel & series production','From channel planning to shooting, editing and series operation, content fans keep coming back to.'],
       ['Social Content','Social content planning & operations','Before, during and after the match, we plan and run social content that keeps you close to your fans.'],
       ['Consulting','Sports marketing consulting','We design what a tournament, team or brand should say to its fans, starting from strategy.']
@@ -20,7 +22,9 @@
     items:[
       ['Photo','경기·현장 사진','승부를 가른 순간부터 벤치와 관중석의 표정까지, 대회·팀·선수의 이야기를 한 장에 담습니다.'],
       ['Video','경기·하이라이트 영상','경기 영상과 하이라이트, 현장 스케치 영상을 기획부터 최종 편집까지 직접 제작합니다.'],
-      ['Branding','대회·팀 브랜딩','대회와 팀, 리그의 로고와 비주얼 아이덴티티, 브랜드 디자인을 만듭니다.'],
+      ['Broadcasting','경기 라이브 중계','대회와 리그 경기를 실시간으로 중계합니다. 카메라 구성부터 중계 그래픽, 송출까지 현장에서 운영합니다.'],
+      ['Branding','대회·팀 브랜딩','대회와 팀, 리그의 로고와 비주얼 아이덴티티, 브랜드 가이드를 설계합니다.'],
+      ['Design','그래픽·콘텐츠 디자인','포스터, SNS 카드, 중계 그래픽 등 대회와 팀이 일관된 모습으로 보이도록 시각 자료를 디자인합니다.'],
       ['YouTube Content','유튜브 콘텐츠 제작','채널 기획부터 촬영·편집·시리즈 운영까지, 팬이 계속 찾아보는 콘텐츠를 만듭니다.'],
       ['Social Content','SNS 콘텐츠 기획·운영','경기 전·중·후의 SNS 콘텐츠를 기획하고 운영해 팬과의 접점을 이어갑니다.'],
       ['Consulting','스포츠 마케팅 컨설팅','대회·팀·브랜드가 팬에게 무엇을 전할지, 전략 단계부터 함께 설계합니다.']
@@ -29,12 +33,12 @@
   var css='.wwd-btn{font:inherit;font-size:13px;font-weight:600;letter-spacing:.02em;text-transform:none;color:#1D1D1F;background:#fff;border:1px solid #D2D2D7;border-radius:30px;padding:6px 14px 6px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:background .2s,border-color .2s,color .2s}'
   +'.wwd-btn:hover{background:#1D1D1F;border-color:#1D1D1F;color:#fff}.wwd-btn i{font-style:normal;font-size:16px;line-height:1;font-weight:500;transition:transform .25s}.wwd-btn:hover i{transform:rotate(90deg)}'
   +'#wwd{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.55);opacity:0;transition:opacity .22s;overscroll-behavior:contain}#wwd.on{opacity:1}'
-  +'#wwd .p{box-sizing:border-box;position:relative;width:min(920px,100%);max-height:calc(100vh - 40px);overflow:auto;background:#fff;color:#1D1D1F;border-radius:24px;padding:44px 44px 40px;transform:translateY(14px) scale(.98);transition:transform .25s ease;box-shadow:0 24px 70px rgba(0,0,0,.35)}#wwd.on .p{transform:none}'
+  +'#wwd .p{box-sizing:border-box;position:relative;width:min(1080px,100%);max-height:calc(100vh - 40px);overflow:auto;background:#fff;color:#1D1D1F;border-radius:24px;padding:44px 44px 40px;transform:translateY(14px) scale(.98);transition:transform .25s ease;box-shadow:0 24px 70px rgba(0,0,0,.35)}#wwd.on .p{transform:none}'
   +'#wwd .x{position:absolute;top:16px;right:16px;width:38px;height:38px;border-radius:50%;border:0;background:#F5F5F7;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#1D1D1F;transition:background .2s}#wwd .x:hover{background:#E8E8ED}'
   +'#wwd h2{margin:0;font-size:clamp(26px,4vw,40px);font-weight:700;letter-spacing:-.02em;line-height:1.2}#wwd .lead{margin:14px 0 0;font-size:17px;line-height:1.75;color:#6E6E73;word-break:keep-all;max-width:680px}'
-  +'#wwd .g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:30px}#wwd .c{background:#F5F5F7;border-radius:18px;padding:22px 24px 24px;display:flex;flex-direction:column;gap:6px}'
+  +'#wwd .g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:30px}@media(max-width:1000px){#wwd .g{grid-template-columns:repeat(2,minmax(0,1fr))}}#wwd .c{background:#F5F5F7;border-radius:18px;padding:20px 20px 22px;display:flex;flex-direction:column;gap:6px}'
   +'#wwd .n{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.16em;color:#6E6E73}#wwd .n:before{content:"";width:8px;height:8px;border-radius:50%;background:#E5533F}'
-  +'#wwd .c b{font-size:26px;font-weight:700;letter-spacing:-.03em;line-height:1.2;margin-top:4px}#wwd .c small{font-size:14px;font-weight:600;color:#6E6E73}#wwd .c p{margin:8px 0 0;font-size:15px;line-height:1.7;color:#1D1D1F;word-break:keep-all}'
+  +'#wwd .c b{font-size:22px;font-weight:700;letter-spacing:-.03em;line-height:1.2;margin-top:4px}#wwd .c small{font-size:14px;font-weight:600;color:#6E6E73}#wwd .c p{margin:8px 0 0;font-size:15px;line-height:1.7;color:#1D1D1F;word-break:keep-all}'
   +'@media(max-width:640px){#wwd{padding:12px;align-items:flex-end}#wwd .p{padding:30px 20px 24px;border-radius:22px;max-height:calc(100vh - 24px)}#wwd .g{grid-template-columns:1fr}#wwd .lead{font-size:15px}}';
   var st=document.createElement('style');st.id='wwd-css';st.textContent=css;document.head.appendChild(st);
   var box=null,last=null;
