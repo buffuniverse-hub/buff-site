@@ -762,7 +762,7 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
 })();
 (function(){
   /* 모바일 상단 헤더: KO | EN 대신 지구본 아이콘 (인라인 !important 스타일을 덮어써야 해서 JS로 처리) */
-  var mq=window.matchMedia('(max-width:640px)'),SVG='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" style="display:block"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.8 2.7 4.2 5.9 4.2 9.5s-1.4 6.8-4.2 9.5c-2.8-2.7-4.2-5.9-4.2-9.5s1.4-6.8 4.2-9.5z"/></svg>';
+  var mq=window.matchMedia('all'),SVG='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" style="display:block"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.8 2.7 4.2 5.9 4.2 9.5s-1.4 6.8-4.2 9.5c-2.8-2.7-4.2-5.9-4.2-9.5s1.4-6.8 4.2-9.5z"/></svg>';
   function apply(){
     var a=document.querySelector('header nav a.lang');if(!a)return;
     var st=['border','padding','margin-left','display','height','width','align-items'];
