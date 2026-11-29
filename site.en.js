@@ -780,3 +780,36 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   (mq.addEventListener?mq.addEventListener('change',apply):mq.addListener(apply));
   try{var t=null;new MutationObserver(function(){clearTimeout(t);t=setTimeout(apply,50)}).observe(document.documentElement,{childList:true,subtree:true})}catch(e){}
 })();
+
+/* 지구본 클릭 → 한국어 / English 선택 메뉴 */
+(function(){
+  if(window.__langMenu)return;window.__langMenu=1;
+  var menu=null;
+  function close(){if(menu){menu.remove();menu=null}}
+  function url(en){
+    var p=location.pathname,isEn=/^\/en(\/|$)/.test(p);
+    var base=isEn?(p.replace(/^\/en/,'')||'/'):p;
+    return (en?('/en'+(base==='/'?'/':base)):base)+location.search+location.hash;
+  }
+  function open(a){
+    close();
+    var isEn=/^\/en(\/|$)/.test(location.pathname),r=a.getBoundingClientRect();
+    menu=document.createElement('div');menu.id='lang-menu';menu.setAttribute('role','menu');
+    menu.style.cssText='position:fixed;z-index:2147483000;top:'+(r.bottom+8)+'px;right:'+Math.max(8,document.documentElement.clientWidth-r.right)+'px;min-width:132px;padding:6px;border-radius:14px;background:#111;border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 32px rgba(0,0,0,.35);font:500 14px/1 Paperlogy,SuitKo,Paperozi,sans-serif';
+    [['한국어',false],['English',true]].forEach(function(o){
+      var cur=o[1]===isEn,l=document.createElement('a');
+      l.href=url(o[1]);l.textContent=o[0];l.setAttribute('role','menuitem');if(cur)l.setAttribute('aria-current','true');
+      l.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:16px;padding:11px 12px;border-radius:9px;text-decoration:none;color:'+(cur?'#fff':'rgba(255,255,255,.62)')+';background:'+(cur?'rgba(255,255,255,.1)':'transparent')+';font-weight:'+(cur?'700':'500');
+      if(cur)l.innerHTML+='<span style="font-size:12px">✓</span>';
+      menu.appendChild(l);
+    });
+    document.body.appendChild(menu);
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest&&e.target.closest('header nav a.lang');
+    if(a){e.preventDefault();e.stopPropagation();menu?close():open(a);return}
+    if(menu&&!menu.contains(e.target))close();
+  },true);
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
+  window.addEventListener('scroll',close,{passive:true});window.addEventListener('resize',close);
+})();
