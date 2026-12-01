@@ -38,14 +38,17 @@ var rest=function(m,t,q,b,x){return api(m,'/rest/v1/'+t+(q?'?'+q:''),b,x)};
 function toast(msg,bad){var d=document.createElement('div');d.className='toast'+(bad?' bad':'');d.textContent=msg;document.body.appendChild(d);setTimeout(function(){d.remove()},bad?4500:2200)}
 
 /* ---------- 이미지 업로드 ---------- */
+/* 업로드 전 이미지 축소: 긴 변 1920px, JPEG 품질 0.82. 투명한 부분이 없는 PNG·WebP는 JPEG로 바꾸고,
+   투명한 이미지는 형식을 유지한 채 크기만 줄입니다. 결과가 원본보다 크면 원본을 그대로 올립니다. (Supabase Cached Egress 절약) */
 function shrink(file){
   return new Promise(function(res){
-    if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.type==='image/png'){res(file);return}
+    if(!/^image\/(jpeg|png|webp)$/.test(file.type)){res(file);return}
     var img=new Image(),u=URL.createObjectURL(file);
-    img.onload=function(){URL.revokeObjectURL(u);var M=2400,w=img.width,h=img.height;
-      if(w<=M){res(file);return}
-      var c=document.createElement('canvas');c.width=M;c.height=Math.round(h*M/w);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-      c.toBlob(function(b){res(b||file)},'image/jpeg',.9)};
+    img.onload=function(){URL.revokeObjectURL(u);var M=1920,w=img.width,h=img.height,s=Math.min(1,M/Math.max(w,h));
+      if(s===1&&file.size<=600*1024){res(file);return}
+      var c=document.createElement('canvas');c.width=Math.round(w*s);c.height=Math.round(h*s);var x=c.getContext('2d');x.drawImage(img,0,0,c.width,c.height);
+      var alpha=false;if(file.type!=='image/jpeg'){try{var d=x.getImageData(0,0,c.width,c.height).data;for(var i=3;i<d.length;i+=4){if(d[i]<255){alpha=true;break}}}catch(err){alpha=true}}
+      c.toBlob(function(b){res(b&&b.size<file.size?b:file)},alpha?file.type:'image/jpeg',.82)};
     img.onerror=function(){res(file)};img.src=u;
   });
 }
