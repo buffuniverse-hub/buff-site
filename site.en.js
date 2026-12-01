@@ -828,3 +828,27 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
   window.addEventListener('scroll',close,{passive:true});window.addEventListener('resize',close);
 })();
+
+/* 모바일 헤더: 햄버거 메뉴 */
+(function(){if(/^\/admin/.test(location.pathname))return;var EN=true;
+var css="@media(max-width:700px){header.hm>div{gap:0!important}header.hm .mnb{display:flex!important}"
++"header.hm nav{position:fixed!important;left:0;right:0;top:52px;height:calc(100dvh - 52px);margin:0!important;padding:18px 24px calc(28px + env(safe-area-inset-bottom))!important;background:#000;flex-direction:column!important;align-items:stretch!important;flex-wrap:nowrap!important;gap:0!important;overflow-y:auto;opacity:0;visibility:hidden;transform:translateY(-10px);transition:opacity .22s ease,transform .3s cubic-bezier(.16,1,.3,1),visibility 0s linear .3s;z-index:59}"
++"header.hm.mopen nav{opacity:1;visibility:visible;transform:none;transition:opacity .22s ease,transform .3s cubic-bezier(.16,1,.3,1),visibility 0s}"
++"header.hm nav a:not(.lang){display:block!important;padding:18px 2px!important;font-size:30px!important;font-weight:700!important;letter-spacing:-.02em;line-height:1.1;color:#fff!important;border-bottom:1px solid #222;opacity:0;transform:translateY(12px);transition:opacity .3s,transform .4s cubic-bezier(.16,1,.3,1)}"
++"header.hm nav a[aria-current]:not(.lang):after{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:12px;vertical-align:middle;background:linear-gradient(135deg,#00C2FF,#FF003C 60%,#FF4D00)}"
++"header.hm.mopen nav a:not(.lang){opacity:1;transform:none}"
++"header.hm.mopen nav a:nth-child(1){transition-delay:.03s}header.hm.mopen nav a:nth-child(2){transition-delay:.06s}header.hm.mopen nav a:nth-child(3){transition-delay:.09s}header.hm.mopen nav a:nth-child(4){transition-delay:.12s}header.hm.mopen nav a:nth-child(5){transition-delay:.15s}"
++"header.hm nav a.lang{margin-top:26px!important;margin-right:auto!important;padding:10px 0!important;gap:10px;font-size:15px;font-weight:600;color:#bbb!important;align-self:flex-start!important}header.hm nav a.lang:after{content:'"+(EN?"한국어":"English")+"'}"
++"}"
++".mnb{display:none;position:relative;width:44px;height:44px;margin:0 -8px 0 auto;padding:0;border:0;background:none;cursor:pointer;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}"
++".mnb i{position:absolute;left:12px;right:12px;height:2px;border-radius:2px;background:#fff;transition:transform .3s cubic-bezier(.16,1,.3,1)}.mnb i:first-child{transform:translateY(-4px)}.mnb i:last-child{transform:translateY(4px)}"
++"header.mopen .mnb i:first-child{transform:rotate(45deg)}header.mopen .mnb i:last-child{transform:rotate(-45deg)}";
+var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+function close(h,b){h.classList.remove('mopen');b.setAttribute('aria-expanded','false');window.__buffLock&&window.__buffLock(0)}
+function init(){var h=document.querySelector('header');if(!h||h.__hm)return;var nav=h.querySelector('nav');if(!nav)return;h.__hm=1;h.classList.add('hm');
+ var b=document.createElement('button');b.type='button';b.className='mnb';b.setAttribute('aria-label',EN?'Menu':'메뉴');b.setAttribute('aria-expanded','false');b.innerHTML='<i></i><i></i>';nav.parentNode.appendChild(b);
+ b.addEventListener('click',function(){if(h.classList.contains('mopen')){close(h,b);return}h.classList.add('mopen');b.setAttribute('aria-expanded','true');window.__buffLock&&window.__buffLock(1)});
+ nav.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('a'))close(h,b)});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&h.classList.contains('mopen'))close(h,b)});
+ window.addEventListener('resize',function(){if(window.innerWidth>700&&h.classList.contains('mopen'))close(h,b)})}
+init();var mo=new MutationObserver(init);mo.observe(document.documentElement,{childList:true,subtree:true});setTimeout(function(){mo.disconnect()},15000)})();
