@@ -17,6 +17,8 @@ function thumb(w) {
   if (!t) for (const v of w.videos || []) { const id = ytId(v && (v.url || v)); if (id) { t = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`; break; } }
   if (!t) t = (w.images || [])[0];
   if (!t) return `${SITE}/og-image.jpg`;
+  // Storage 원본은 수 MB라 메신저 미리보기용으로 wsrv.nl에서 1200px JPG로 줄여서 씁니다. (Supabase Cached Egress 절약)
+  if (/\/storage\/v1\/object\/public\/.+\.(jpe?g|png|webp)(\?|$)/i.test(t)) return `https://wsrv.nl/?url=${encodeURIComponent(t)}&w=1200&we&output=jpg&q=82`;
   return /^https?:\/\//.test(t) ? t : `${SITE}/${t.replace(/^\//, '')}`;
 }
 
