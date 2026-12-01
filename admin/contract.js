@@ -531,7 +531,7 @@
     main.replaceChildren(element('style',css),header,list,toolbar);list.append(loading);
     create.onclick=function(){var wasArchived=archivedList;clearDraft();archivedList=wasArchived;editing=true;drawEditor()};
     var signingsReq=window.buffRest('GET','contract_signings','select=project,partner,status,signed_at,expires_at,created_at&order=created_at.desc&limit=300').catch(function(){return []});
-    return Promise.all([request('GET','select=id,project,partner,variant,revision,updated_at,manual:data->>manualSign&order=updated_at.desc,id.asc&limit=51&offset='+offset),signingsReq]).then(function(res){
+    return Promise.all([request('GET','select=id,project,partner,variant,revision,updated_at,manual:data->>manualSign,manualAt:data->>manualSignAt&order=updated_at.desc,id.asc&limit=51&offset='+offset),signingsReq]).then(function(res){
       var rows=res[0],latest={};(res[1]||[]).forEach(function(sg){var k=sg.project+'\u0000'+sg.partner;if(!latest[k])latest[k]=sg});
       if(!list.isConnected)return;
       rows=rows||[];list.replaceChildren();
@@ -543,7 +543,7 @@
         open.className='btn line sm';
         info.append(element('b',row.project),element('small',row.partner+' · '+templates[row.variant].title+' · '+new Date(row.updated_at).toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul'})));
         var sg=latest[row.project+'\u0000'+row.partner],manual=row.manual||'',chip=element('span'),stateSel=element('select');
-        var shown=sg&&sg.status==='signed'?['전자서명 완료','ok']:manual==='stamped'?['서명·날인 완료','ok']:manual==='signed'?['서명 완료','ok']:
+        var MAN={none:['진행 전','none'],pending:['서명 대기','wait'],signed:['서명 완료','ok'],stamped:['서명·날인 완료','ok'],canceled:['취소','cancel']};var manNewer=manual&&MAN[manual]&&(!sg||!row.manualAt||new Date(row.manualAt)>=new Date(sg.signed_at||sg.created_at));var shown=manNewer?MAN[manual]:sg&&sg.status==='signed'?['전자서명 완료','ok']:manual==='stamped'?['서명·날인 완료','ok']:manual==='signed'?['서명 완료','ok']:
           sg&&sg.status==='sent'&&new Date(sg.expires_at)>new Date()?['서명 대기 (전자)','wait']:manual==='pending'?['서명 대기','wait']:
           manual==='canceled'||(sg&&sg.status==='canceled')?['취소','cancel']:['진행 전','none'];
         chip.textContent=shown[0];chip.style.cssText='display:inline-block;margin-left:8px;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;background:'+({ok:'#e4f6e9',wait:'#fff2d9',cancel:'#fde7e7',none:'#eee'}[shown[1]])+';color:'+({ok:'#0a6b2a',wait:'#8a5a00',cancel:'#b3261e',none:'#6e6e73'}[shown[1]]);
@@ -554,7 +554,7 @@
           var v=stateSel.value;if(!v)return;stateSel.disabled=true;
           request('GET','id=eq.'+encodeURIComponent(row.id)+'&select=id,revision,data').then(function(r){
             var cur=r&&r[0];if(!cur)throw new Error('계약서를 찾을 수 없습니다.');
-            var data=cur.data||{};if(v==='none')delete data.manualSign;else data.manualSign=v;data.manualSignAt=new Date().toISOString();
+            var data=cur.data||{};data.manualSign=v;data.manualSignAt=new Date().toISOString();
             return patch(cur,{data:data});
           }).then(function(){return drawList(offset)}).catch(function(error){window.buffToast(error.message,true);stateSel.disabled=false;stateSel.value=''});
         };
