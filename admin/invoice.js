@@ -28,7 +28,7 @@ function saveDraft(){
     return queuedSave;
   }
   var r={doc:draft.doc,no:draft.no,client:draft.cCo||'',total:totals().tot,cur:draft.cur,status:draft.status||'draft',data:JSON.parse(JSON.stringify(draft)),updated_at:new Date().toISOString()};
-  var p=draft.id?rest('PATCH','invoices','id=eq.'+draft.id,r,{Prefer:'return=minimal'}):rest('POST','invoices','select=id',r,{Prefer:'return=representation'}).then(function(x){if(x&&x[0])draft.id=x[0].id});
+  var p=draft.id?rest('PATCH','invoices','id=eq.'+draft.id,r,{Prefer:'return=minimal'}):rest('POST','invoices','select=id',r,{Prefer:'return=representation'}).then(function(x){if(x&&x[0]){draft.id=x[0].id;if(S===draft&&document.getElementById('ivst'))window.buffRoute.set(draft.id,true)}});
   saving=p.then(function(){if(S===draft)stamp('자동 저장됨 '+hm())}).catch(function(e){
     if(S===draft&&document.getElementById('ivst'))stamp('저장 실패: '+e.message);
     else window.buffToast('문서 저장 실패: '+e.message,true);
@@ -40,7 +40,7 @@ function showList(){
   var request=++view,type=docType,label=type==='qt'?'견적서':'인보이스',m=document.getElementById('main');
   m.innerHTML='<style>'+CSS+'</style><div class="bar"><h2>'+label+' 목록</h2><button class="btn" id="ivnew" type="button">+ '+label+' 작성</button></div><div id="ivl" class="empty">불러오는 중…</div>';
   var box=document.getElementById('ivl');
-  document.getElementById('ivnew').onclick=function(){window.drawInvoice().catch(function(e){window.buffToast(e.message,true)})};
+  document.getElementById('ivnew').onclick=function(){window.buffRoute.set('new');window.drawInvoice().catch(function(e){window.buffToast(e.message,true)})};
   return rest('GET','invoices','select=id,no,client,total,cur,status,updated_at&doc=eq.'+type+'&order=updated_at.desc&limit=200').then(function(rows){
     if(request!==view||!box.isConnected)return;
     if(!rows||!rows.length){box.textContent='저장된 문서가 없습니다. 작성하면 자동으로 저장됩니다.';return}
@@ -49,13 +49,7 @@ function showList(){
     [].forEach.call(box.querySelectorAll('select[data-st]'),function(sel){sel.onclick=function(e){e.stopPropagation()};sel.onchange=function(){var v=sel.value;sel.className='st'+(v==='issued'?' ok':'');rest('PATCH','invoices','id=eq.'+sel.getAttribute('data-st'),{status:v},{Prefer:'return=minimal'}).then(function(){window.buffToast('상태 변경: '+(v==='issued'?'발행':'작성 중'))}).catch(function(x){window.buffToast('상태 변경 실패: '+x.message,true)})}});
     [].forEach.call(box.querySelectorAll('tr.r'),function(tr){tr.onclick=function(e){var del=e.target.getAttribute&&e.target.getAttribute('data-del');
       if(del){e.stopPropagation();if(confirm('이 문서를 삭제할까요? 되돌릴 수 없습니다.'))rest('DELETE','invoices','id=eq.'+del).then(function(){if(request===view&&box.isConnected)return showList()}).catch(function(x){window.buffToast('삭제 실패: '+x.message,true)});return}
-      rest('GET','invoices','select=id,doc,status,data&doc=eq.'+type+'&id=eq.'+tr.getAttribute('data-id')).then(function(r){
-        if(request!==view||!box.isConnected||!r||!r[0])return;
-        var row=r[0];
-        S=Object.assign({},DEF,DB||{},row.data,{id:row.id,doc:row.doc,status:row.status});
-        if(!S.fAdK&&DB&&DB.fAdK)S.fAdK=DB.fAdK;
-        return window.drawInvoice(true);
-      }).catch(function(e){if(box.isConnected)window.buffToast('문서 불러오기 실패: '+e.message,true)});
+      window.buffRoute.set(tr.getAttribute('data-id'));loadDoc(tr.getAttribute('data-id')).catch(function(e){if(box.isConnected)window.buffToast('문서 불러오기 실패: '+e.message,true)});
     }});
   }).catch(function(e){if(request===view&&box.isConnected)box.textContent='불러오기 실패: '+e.message});
 }
@@ -145,6 +139,18 @@ function itemsForm(){return S.items.map(function(it,i){return '<div class="ivit"
 
 function loadScript(u){return new Promise(function(res,rej){var x=document.createElement('script');x.src=u;x.onload=res;x.onerror=function(){rej(new Error(u+' 로드 실패'))};document.head.appendChild(x)})}
 function loadDocx(){var v='?v='+Date.now();return loadScript('vendor/docx.iife.js').then(function(){return loadScript('invoice_docx.js'+v)})}
+function loadDoc(id){
+  var request=view,type=docType;
+  if(!/^[\w-]+$/.test(id)){window.buffRoute.set('',true);return showList()}
+  return rest('GET','invoices','select=id,doc,status,data&doc=eq.'+type+'&id=eq.'+id).then(function(r){
+    if(request!==view)return;
+    if(!r||!r[0]){window.buffToast('문서를 찾을 수 없습니다.',true);window.buffRoute.set('',true);return showList()}
+    var row=r[0];
+    S=Object.assign({},DEF,DB||{},row.data,{id:row.id,doc:row.doc,status:row.status});
+    if(!S.fAdK&&DB&&DB.fAdK)S.fAdK=DB.fAdK;
+    return window.drawInvoice(true);
+  });
+}
 function draw(keep){
   if(!keep){S=ld();S.doc=docType;S.no=nextNo();S.issue=today();S.due=addDays(qt()?30:14);S.ts='14';S.terms=termText('14');
   S.cCo='';S.cNm='';S.cAd='';S.cEm='';S.cTx='';S.status='draft';delete S.id;S.items=[{desc:'',sub:'',qty:1,unit:'',price:''}];}
@@ -193,14 +199,19 @@ function draw(keep){
   if(document.getElementById('ivaccdel'))document.getElementById('ivaccdel').onclick=function(){var sel=document.getElementById('ivacc'),v=sel.value;if(v===''||v==='d'){window.buffToast(v==='d'?'기본 계좌는 공급자 칸의 기본값 저장으로 바꿀 수 있어요.':'삭제할 계좌를 먼저 선택하세요.',true);return}var a=ACC[+v];if(!a||!confirm('저장된 계좌 "'+a.name+'"을(를) 목록에서 삭제할까요? 지금 작성 중인 문서의 입력값은 그대로 남습니다.'))return;var L=ACC.filter(function(x,i){return i!==+v}),b=this;b.disabled=true;window.buffRest('POST','invoice_settings','on_conflict=key',{key:'accounts',value:L,updated_at:new Date().toISOString()},{Prefer:'resolution=merge-duplicates,return=minimal'}).then(function(){ACC=L;sel.innerHTML=accOpts();window.buffToast('계좌를 삭제했습니다: '+a.name)}).catch(function(e){window.buffToast('삭제 실패: '+e.message,true)}).then(function(){b.disabled=false})};
   document.getElementById('ivzoom').onclick=function(){ZOOM=!ZOOM;this.textContent=ZOOM?'페이지 전체 보기':'크게 보기';scale()};
   document.getElementById('ivadd').onclick=function(){S.items.push({desc:'',sub:'',qty:1,unit:'',price:''});redraw()};
-  document.getElementById('ivlist').onclick=function(){var request=view;saveDraft().then(function(){if(request===view)return showList()})};
-  document.getElementById('ivreset').onclick=function(){if(confirm('입력한 내용을 지우고 새로 작성할까요?')){clearTimeout(tmr);tmr=null;window.drawInvoice().catch(function(e){window.buffToast(e.message,true)})}};
+  document.getElementById('ivlist').onclick=function(){var request=view;saveDraft().then(function(){if(request===view){window.buffRoute.set('');return showList()}})};
+  document.getElementById('ivreset').onclick=function(){if(confirm('입력한 내용을 지우고 새로 작성할까요?')){clearTimeout(tmr);tmr=null;window.buffRoute.set('new');window.drawInvoice().catch(function(e){window.buffToast(e.message,true)})}};
   document.getElementById('ivprint').onclick=function(){bump();S.status='issued';saveDraft();var old=document.title;document.title=fname();window.print();setTimeout(function(){document.title=old},500)};
   bind();paint();window.addEventListener('resize',scale);if(S.id)stamp('저장된 문서 · '+(S.status==='issued'?'발행':'작성 중'));
   return Promise.resolve();
 }
 window.closeInvoiceTab=function(){view++;return tmr!==null?saveDraft():queuedSave||saving||Promise.resolve()};
-window.openInvoiceTab=function(type){docType=type;return showList()};
+window.openInvoiceTab=function(type){
+  docType=type;var sub=window.buffRoute.sub();
+  if(sub==='new')return window.drawInvoice();
+  if(sub){++view;document.getElementById('main').innerHTML='<div class="empty">불러오는 중…</div>';return loadDoc(sub)}
+  return showList();
+};
 window.drawInvoice=function(keep){
   var request=++view;
   if(DB&&ACC)return draw(keep);

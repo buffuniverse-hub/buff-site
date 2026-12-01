@@ -510,7 +510,19 @@
       return drawEditor();
     }).catch(function(error){if(button.isConnected)window.buffToast(error.message,true)}).finally(function(){button.disabled=false});
   }
+  function loadById(id){
+    var main=document.getElementById('main');main.innerHTML='<div class="empty">불러오는 중…</div>';
+    return request('GET','id=eq.'+encodeURIComponent(id)+'&select=id,revision,variant,data,archived').then(function(rows){
+      if(window.buffRoute.sub()!==String(id))return;
+      var found=rows&&rows[0];
+      if(!found){window.buffToast('계약서를 찾을 수 없습니다.',true);editing=false;window.buffRoute.set('',true);return drawList(0)}
+      type=found.variant;shared=Object.assign({},defaults,found.data.fields);parties={};
+      parties[type]=found.data.partner||{};record=found;keepExtra={manualSign:found.data.manualSign,manualSignAt:found.data.manualSignAt};editing=true;dirty=false;
+      return drawEditor();
+    });
+  }
   function drawList(offset){
+    window.buffRoute.set('');
     var main=document.getElementById('main'),title=element('h2','계약서 목록'),toolbar=element('div'),actions=element('div');
     var header=element('div'),create=element('button','+ 계약서 작성'),sealBtn=element('button','대표 날인 관리');
     var list=element('div'),loading=element('p','불러오는 중…');
@@ -571,7 +583,7 @@
       if(!row)throw new Error('저장 결과를 확인하지 못했습니다.');
       if(window.buffPartners&&name)window.buffPartners.upsert({name:name,phone:partner.contact,email:partner.email,variant:selected,areas:[data.role==='기타 제작'?'':data.role]}).catch(function(){});
       if(shared===data){
-        record=row;
+        record=row;if(document.getElementById('ct-form'))window.buffRoute.set(record.id,true);
         dirty=baseJson!==JSON.stringify({fields:shared,partner:currentParty()})||type!==selected;
         if(status.isConnected)status.textContent=dirty?'저장하지 않은 변경사항이 있어요.':'저장됨';
       }
@@ -587,6 +599,7 @@
 
   function drawEditor(){
     var main=document.getElementById('main');
+    window.buffRoute.set(record&&record.id!=null?record.id:'new');
     main.innerHTML='<div class="bar ct-screen"><h2>계약서 작성</h2><div class="ct-tools"><button type="button" class="btn line" id="ct-list">저장 목록</button><button type="button" class="btn line" id="ct-print">인쇄 · PDF</button><button type="button" class="btn line" id="ct-docx">Word (DOCX)</button><button type="button" class="btn line" id="ct-seal">대표 날인</button><button type="button" class="btn line" id="ct-send">전자서명 요청</button><button type="button" class="btn" id="ct-save">저장</button></div></div>'
       +'<p class="hint ct-screen" id="ct-status" role="status"></p><div class="ct-grid"><form class="ct-panel ct-screen" id="ct-form"><div class="ct-field" style="margin-bottom:16px"><label for="ct-template">계약 유형</label><select id="ct-template"></select></div><div id="ct-fields"></div></form><article class="ct-paper" id="contract-preview"></article></div>';
     main.prepend(element('style',css));
@@ -652,5 +665,13 @@
     drawFields();
     return Promise.resolve();
   }
-  window.openContractTab=function(){return editing?drawEditor():drawList(0)};
+  window.openContractTab=function(){
+    var R=window.buffRoute,sub=R.sub(),same=editing&&(sub==='new'?!record:!!record&&String(record.id)===sub);
+    if(!sub&&editing&&R.nav!=='hash')return drawEditor();
+    if(same)return drawEditor();
+    if(editing&&dirty&&!confirm('저장하지 않은 변경사항이 있습니다. 이동할까요?'))return drawEditor();
+    if(!sub){editing=false;return drawList(0)}
+    if(sub==='new'){clearDraft();editing=true;return drawEditor()}
+    return loadById(sub);
+  };
 })();
