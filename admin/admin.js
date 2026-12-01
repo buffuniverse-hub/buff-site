@@ -56,7 +56,7 @@ function uploadVideo(file){
   if(file.size>50*1024*1024)return Promise.reject(new Error('영상이 50MB를 넘습니다. 용량을 줄여서(mp4, H.264) 올려 주세요.'));
   var ext=(file.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'');if(ext==='m4v')ext='mp4';
   var name='videos/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
-  return api('POST','/storage/v1/object/'+BUCKET+'/'+name,file,{'Content-Type':file.type||'video/mp4','x-upsert':'false'}).then(function(){return C.url+'/storage/v1/object/public/'+BUCKET+'/'+name});
+  return api('POST','/storage/v1/object/'+BUCKET+'/'+name,file,{'Content-Type':file.type||'video/mp4','x-upsert':'false','cache-control':'max-age=31536000'}).then(function(){return C.url+'/storage/v1/object/public/'+BUCKET+'/'+name});
 }
 function upload(file,folder){
   if(file.size>25*1024*1024)return Promise.reject(new Error('파일이 너무 큽니다. (25MB 이하)'));
@@ -64,7 +64,7 @@ function upload(file,folder){
     var ext=(b.type==='image/png'?'png':b.type==='image/webp'?'webp':'jpg');
     var name=(folder||'misc')+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
     if(b.size>10*1024*1024)throw new Error('이미지가 10MB를 넘습니다. 크기를 줄여서 올려 주세요.');
-    return api('POST','/storage/v1/object/'+BUCKET+'/'+name,b,{'Content-Type':b.type||'image/jpeg','x-upsert':'false'}).then(function(){return C.url+'/storage/v1/object/public/'+BUCKET+'/'+name});
+    return api('POST','/storage/v1/object/'+BUCKET+'/'+name,b,{'Content-Type':b.type||'image/jpeg','x-upsert':'false','cache-control':'max-age=31536000'}).then(function(){return C.url+'/storage/v1/object/public/'+BUCKET+'/'+name});
   });
 }
 
@@ -405,6 +405,45 @@ function videoList(w,F,key){
 }
 
 
+
+/* ---------- 기존 이미지 일괄 최적화 (Supabase Cached Egress 절약) ---------- */
+/* works/ 폴더의 이미지를 내려받아 shrink()로 줄이고, 같은 경로에 덮어씁니다(주소 변경 없음). 캐시 헤더도 1년으로 다시 저장합니다.
+   이미 처리된 파일(cacheControl=max-age=31536000)은 건너뛰므로 중간에 멈춰도 다시 누르면 이어서 진행됩니다. */
+function optimizeSection(){
+  var LONG='max-age=31536000',box=document.createElement('div');box.className='sec';
+  box.innerHTML='<h3>이미지 최적화</h3><p class="sub">이미 올라간 사진·썸네일을 긴 변 1920px, JPEG 품질 82%로 줄여 같은 주소에 덮어씁니다. 사이트 전송량(Supabase Cached Egress)이 크게 줄어듭니다. 원본은 복구할 수 없으니 원본 파일을 따로 보관해 주세요. 중간에 멈춰도 다시 누르면 이어서 진행됩니다.</p>'
+    +'<button class="btn line" id="optGo">기존 이미지 줄이기</button><div class="sub" id="optSt" style="margin-top:12px"></div>';
+  var btn=box.querySelector('#optGo'),st=box.querySelector('#optSt'),running=false;
+  btn.onclick=function(){
+    if(running)return;
+    if(!confirm('works 폴더의 이미지를 줄여서 덮어씁니다. 되돌릴 수 없습니다. 진행할까요?'))return;
+    running=true;btn.disabled=true;st.textContent='파일 목록을 불러오는 중…';
+    api('POST','/storage/v1/object/list/'+BUCKET,{prefix:'works',limit:1000,offset:0,sortBy:{column:'name',order:'asc'}}).then(function(list){
+      var todo=(list||[]).filter(function(o){return o&&o.name&&o.metadata&&/^image\//.test(o.metadata.mimetype||'')&&String(o.metadata.cacheControl||'').indexOf('31536000')<0});
+      var total=todo.length,done=0,failed=0,before=0,after=0,i=0;
+      if(!total){st.textContent='처리할 이미지가 없습니다. 모두 최적화되어 있습니다.';running=false;btn.disabled=false;return}
+      function show(){st.textContent='처리 중 ('+done+'/'+total+') · 실패 '+failed+' · '+(before/1048576).toFixed(1)+'MB → '+(after/1048576).toFixed(1)+'MB'}
+      function one(o){
+        var path='works/'+o.name;
+        return fetch(C.url+'/storage/v1/object/public/'+BUCKET+'/'+path,{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error(r.status);return r.blob()}).then(function(blob){
+          before+=blob.size;
+          return shrink(blob).then(function(out){
+            after+=out.size;
+            return api('POST','/storage/v1/object/'+BUCKET+'/'+path,out,{'Content-Type':out.type||o.metadata.mimetype,'x-upsert':'true','cache-control':LONG});
+          });
+        }).then(function(){done++}).catch(function(){failed++;done++}).then(show);
+      }
+      function worker(){if(i>=total)return Promise.resolve();return one(todo[i++]).then(worker)}
+      show();
+      return Promise.all([worker(),worker(),worker()]).then(function(){
+        st.textContent='완료: '+(total-failed)+'개 처리, 실패 '+failed+'개 · '+(before/1048576).toFixed(1)+'MB → '+(after/1048576).toFixed(1)+'MB (약 '+Math.max(0,Math.round((before-after)/1048576))+'MB 절약)'+(failed?' · 실패한 파일은 다시 누르면 재시도합니다.':'');
+        toast('이미지 최적화가 끝났습니다.');
+      });
+    }).catch(function(e){st.textContent='오류: '+e.message;toast(e.message,1)}).then(function(){running=false;btn.disabled=false});
+  };
+  return box;
+}
+
 /* ---------- 메인(홈) ---------- */
 var HOME=[['home_lead','첫 화면 제목 앞부분','text','로고 앞에 붙는 글자 (예: we)'],['home_tail','첫 화면 제목 뒷부분','text','로고 뒤에 붙는 글자 (예: your moment)'],['home_text','첫 화면 소개 문구','textarea','줄바꿈은 그대로 반영됩니다.'],['home_btn1','첫 번째 버튼 글자','text'],['home_btn2','두 번째 버튼 글자','text']];
 function drawHome(){
@@ -419,6 +458,7 @@ function drawHome(){
       +'<div class="sec"><h3>첫 화면 문구</h3><div id="hf"></div></div>'
       +'<div class="sec"><h3>Recent Works</h3><p class="sub">홈에 보여줄 작업물을 고르고 순서·썸네일·제목을 바꿉니다. 최대 '+MAX+'개.</p><div id="hw"></div><div class="addrow"><select id="hsel"></select><button class="btn line" id="hadd">+ 작업물 추가</button></div></div><div class="err" id="herr"></div>';
     var hf=$('#hf');
+    $('#main').appendChild(optimizeSection());
     HOME.forEach(function(s){hf.appendChild(field([s[0],s[1],s[2],{rows:3,help:s[3]}],cur,{}))});
     var wt=field(['home_works_title','Recent Works 섹션 제목','text',{ph:'Recent Works'}],cur,{});$('#hw').parentNode.insertBefore(wt,$('#hw'));
     function drawW(){
