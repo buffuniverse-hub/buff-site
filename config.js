@@ -5,10 +5,19 @@ window.BUFF_CONFIG={
 };
 /* 영문 페이지(<html lang="en">)에서는 *_en 칸에 값이 있으면 그 값을 원래 칸 대신 씁니다. 비어 있으면 한글을 그대로 보여줍니다. */
 window.BUFF_EN=document.documentElement.lang==='en';
+/* 화면용 이미지는 Storage 원본 대신 wsrv.nl(무료 이미지 CDN)에서 줄인 WebP로 받습니다. (Supabase Cached Egress 절약)
+   관리자 화면(/admin)에서는 원본 주소 그대로 씁니다. wsrv.nl이 실패하면 아래 error 처리기가 원본으로 다시 불러옵니다. */
+var BUFF_IMGW={thumbnail_url:800,photo_url:1200,avatar_url:400,logo_url:400,logo:400,poster:1200};
+window.buffImg=function(u,w){
+  var p=window.BUFF_CONFIG.url+'/storage/v1/object/public/';
+  if(typeof u!=='string'||u.indexOf(p)!==0||!/\.(jpe?g|png|webp)(\?|$)/i.test(u)||/^\/admin(\/|$)/.test(location.pathname))return u;
+  return 'https://wsrv.nl/?url='+encodeURIComponent(u)+'&w='+(w||1600)+'&we&output=webp&q=80';
+};
+document.addEventListener('error',function(e){var im=e.target,m;if(im&&im.tagName==='IMG'&&/^https:\/\/wsrv\.nl\//.test(im.src)&&(m=im.src.match(/[?&]url=([^&]+)/)))im.src=decodeURIComponent(m[1])},true);
 window.sbGet=function(table,query){
   var c=window.BUFF_CONFIG;
   return fetch(c.url+'/rest/v1/'+table+'?'+(query||''),{headers:{apikey:c.key}}).then(function(r){if(!r.ok)throw new Error(table+' '+r.status);return r.json()}).then(function(rows){
-    (function fx(o){if(Array.isArray(o)){for(var i=0;i<o.length;i++){if(typeof o[i]==='string'){if(/^assets\//.test(o[i]))o[i]='/'+o[i]}else fx(o[i])}}else if(o&&typeof o==='object'){for(var k in o){var v=o[k];if(typeof v==='string'){if(/^assets\//.test(v))o[k]='/'+v}else fx(v)}}})(rows);
+    (function fx(o,pk){if(Array.isArray(o)){for(var i=0;i<o.length;i++){if(typeof o[i]==='string'){if(/^assets\//.test(o[i]))o[i]='/'+o[i];else o[i]=window.buffImg(o[i],BUFF_IMGW[pk])}else fx(o[i],pk)}}else if(o&&typeof o==='object'){for(var k in o){var v=o[k];if(typeof v==='string'){if(/^assets\//.test(v))o[k]='/'+v;else o[k]=window.buffImg(v,BUFF_IMGW[k])}else fx(v,k)}}})(rows);
     if(window.BUFF_EN&&Array.isArray(rows))rows.forEach(function(r){Object.keys(r).forEach(function(k){if(/_en$/.test(k)&&k!=='role_en'){var v=r[k];if(v!=null&&v!==''&&!(Array.isArray(v)&&!v.length)){r['ko_'+k.slice(0,-3)]=r[k.slice(0,-3)];r[k.slice(0,-3)]=v}}})});
     if(window.BUFF_EN&&table==='site_settings'&&Array.isArray(rows)){
       /* 영문 페이지: 설정 문구는 *_en 키만 사용(없으면 페이지에 들어 있는 영문 기본 문구가 그대로 보임) */
