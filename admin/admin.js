@@ -121,7 +121,11 @@ var TABS=[
 ];
 var CAREER_TABS=[['career_positions','채용 공고'],['settings','페이지 문구']];
 var DOC_TABS={invoice:'inv',quotation:'qt'};
-var cur='home', cache={}, navigation=0;
+/* 탭별 주소: /admin/#works 처럼 탭마다 고유 주소를 갖는다 (새로고침·뒤로가기·북마크 가능) */
+var TAB_SLUG={home:'home',news:'news',works:'works',clients:'clients',career_positions:'careers',settings:'careers-text',team_members:'about',invoice:'invoice',quotation:'quotation',contract:'contract',partners:'partners'};
+function tabFromHash(){var h=decodeURIComponent(location.hash.replace(/^#\/?/,'')).toLowerCase();for(var k in TAB_SLUG)if(TAB_SLUG[k]===h||k===h)return k;return ''}
+var cur=tabFromHash()||'home', cache={}, navigation=0;
+window.addEventListener('hashchange',function(){var k=tabFromHash();if(k&&k!==cur&&!$('#app').classList.contains('hide'))go(k,true)});
 
 /* ---------- 화면 ---------- */
 function show(on){$('#login').classList.toggle('hide',on);$('#app').classList.toggle('hide',!on);$('#viewsite').classList.toggle('hide',!on);$('#logout').classList.toggle('hide',!on);if(on)go(cur)}
@@ -138,8 +142,10 @@ function drawTabs(){
   subTabs.hidden=!careers;
   if(careers)renderTabs(subTabs,CAREER_TABS,cur);
 }
-function go(k){
+function go(k,fromHash){
   var request=++navigation, documents=DOC_TABS[k];
+  if(!fromHash&&TAB_SLUG[k]&&tabFromHash()!==k){try{history[location.hash?'pushState':'replaceState'](null,'','#'+TAB_SLUG[k])}catch(e){location.hash=TAB_SLUG[k]}}
+  try{var tn=(TABS.concat(CAREER_TABS).filter(function(t){return t[0]===k})[0]||[])[1];if(tn)document.title='BUFF 관리자 · '+tn}catch(e){}
   var settled=window.closeInvoiceTab?window.closeInvoiceTab():Promise.resolve();
   cur=k;drawTabs();$('#main').innerHTML='<div class="empty">불러오는 중…</div>';
   settled.then(function(){
