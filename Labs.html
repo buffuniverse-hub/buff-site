@@ -56,7 +56,101 @@ a{color:inherit}a:hover{opacity:.75}
 <meta name="description" content="BUFF UNIVERSE Labs. 더 정확한 분석과 기획을 위해 직접 개발하는 기술을 소개합니다.">
 <link rel="canonical" href="https://buffuniverse.co.kr/Labs">
 <meta property="og:type" content="website"><meta property="og:site_name" content="BUFF UNIVERSE"><meta property="og:locale" content="ko_KR"><meta property="og:title" content="BUFF UNIVERSE — Labs"><meta property="og:description" content="BUFF UNIVERSE Labs. 더 정확한 분석과 기획을 위해 직접 개발하는 기술을 소개합니다."><meta property="og:url" content="https://buffuniverse.co.kr/Labs"><meta property="og:image" content="https://buffuniverse.co.kr/og-image.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://buffuniverse.co.kr/og-image.jpg">
-<link rel="alternate" hreflang="ko" href="https://buffuniverse.co.kr/Labs"><link rel="alternate" hreflang="en" href="https://buffuniverse.co.kr/en/Labs"><link rel="alternate" hreflang="x-default" href="https://buffuniverse.co.kr/Labs"><style id="labs">.lb-g{display:flex;flex-direction:column;gap:16px;width:100%;margin-top:20px}.lb-c{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 48px;background:#111;color:#fff;border-radius:22px;padding:36px 40px;text-align:left}.lb-n{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:600;letter-spacing:.16em;color:rgba(255,255,255,.6)}.lb-n:before{content:"";width:8px;height:8px;border-radius:50%;background:#E5533F}.lb-n em{font-style:normal;margin-left:6px;padding:3px 10px;border:1px solid rgba(255,255,255,.35);border-radius:99px;letter-spacing:.02em;font-size:12px;color:rgba(255,255,255,.85)}.lb-c h3{margin:14px 0 0;font-size:30px;font-weight:700;letter-spacing:-.03em;line-height:1.2}.lb-c p{text-wrap:balance;margin:12px 0 0;font-size:16px;line-height:1.75;color:rgba(255,255,255,.88);word-break:keep-all}.lb-c ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;justify-content:center;gap:12px;font-size:15px;color:rgba(255,255,255,.82)}.lb-c li{padding:14px 0;border-bottom:1px solid rgba(255,255,255,.14)}.lb-c li:last-child{border-bottom:0}.lb-c li:before{content:"·";margin-right:10px;color:rgba(255,255,255,.5)}@media(max-width:800px){.lb-c{grid-template-columns:1fr;padding:26px 22px;gap:14px}.lb-c h3{font-size:24px}}</style></head>
+<link rel="alternate" hreflang="ko" href="https://buffuniverse.co.kr/Labs"><link rel="alternate" hreflang="en" href="https://buffuniverse.co.kr/en/Labs"><link rel="alternate" hreflang="x-default" href="https://buffuniverse.co.kr/Labs"><style id="labs">
+.lx{background:#0A0A0A;color:#fff;overflow:hidden;--red:#E5533F;--mut:rgba(255,255,255,.6);--line:rgba(255,255,255,.14)}
+.lx *{box-sizing:border-box}
+.lx-w{max-width:1200px;margin:0 auto;padding:0 40px}
+.lx-hero{position:relative;min-height:min(calc(100vh - 52px),820px);display:flex;align-items:center;padding:96px 0 120px;--mx:50%;--my:40%}
+.lx-grid{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;-webkit-mask-image:radial-gradient(420px circle at var(--mx) var(--my),#000,transparent 75%);mask-image:radial-gradient(420px circle at var(--mx) var(--my),#000,transparent 75%);opacity:.9;pointer-events:none}
+.lx-glow{position:absolute;inset:0;background:radial-gradient(520px circle at var(--mx) var(--my),rgba(229,83,63,.16),transparent 70%);pointer-events:none}
+.lx-hero .lx-w{position:relative;width:100%}
+.lx-ey{display:inline-flex;align-items:center;gap:10px;font-size:13px;font-weight:600;letter-spacing:.22em;color:var(--mut)}
+.lx-ey:before{content:"";width:8px;height:8px;border-radius:50%;background:var(--red);animation:lx-pulse 1.8s ease-in-out infinite}
+@keyframes lx-pulse{50%{opacity:.25;transform:scale(.7)}}
+.lx-h1{margin:22px 0 0;font-size:clamp(34px,6.2vw,84px);font-weight:700;line-height:1.14;letter-spacing:-.035em;word-break:keep-all}
+.lx-h1 span{display:block;overflow:hidden;padding:.06em 0 .14em;margin-bottom:-.14em}
+.lx-h1 span i{display:block;font-style:normal;transform:translateY(105%);animation:lx-up .9s cubic-bezier(.2,.8,.2,1) forwards}
+.lx-h1 span:nth-child(2) i{animation-delay:.12s}
+@keyframes lx-up{to{transform:none}}
+.lx-sub{margin:26px 0 0;max-width:620px;font-size:clamp(15px,1.5vw,19px);line-height:1.75;color:rgba(255,255,255,.72);word-break:keep-all;text-wrap:balance}
+.lx-jump{display:flex;flex-wrap:wrap;gap:10px;margin-top:40px}
+.lx-jump a{display:inline-flex;align-items:center;gap:10px;padding:12px 18px;border:1px solid var(--line);border-radius:99px;color:#fff;text-decoration:none;font-size:15px;font-weight:600;transition:background .25s,border-color .25s,transform .25s}
+.lx-jump a b{font-family:'Montserrat','Inter',sans-serif;font-size:12px;letter-spacing:.12em;color:var(--mut);font-weight:600}
+.lx-jump a:hover{background:#fff;color:#0A0A0A;border-color:#fff;transform:translateY(-2px);opacity:1}
+.lx-jump a:hover b{color:#6E6E73}
+.lx-scroll{position:absolute;left:50%;bottom:34px;width:1px;height:46px;background:linear-gradient(#fff,transparent);transform-origin:top;animation:lx-sc 1.8s ease-in-out infinite}
+@keyframes lx-sc{0%{transform:scaleY(0)}60%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
+.lx-nav{position:sticky;top:52px;z-index:40;background:rgba(10,10,10,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.lx-nav .lx-w{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.lx-nav .lx-w::-webkit-scrollbar{display:none}
+.lx-nav a{position:relative;flex:none;display:inline-flex;align-items:center;gap:8px;padding:16px 14px;color:var(--mut);text-decoration:none;font-size:14px;font-weight:600;white-space:nowrap;transition:color .2s}
+.lx-nav a b{font-family:'Montserrat','Inter',sans-serif;font-size:11px;letter-spacing:.12em;font-weight:600}
+.lx-nav a:after{content:"";position:absolute;left:14px;right:14px;bottom:-1px;height:2px;background:var(--red);transform:scaleX(0);transition:transform .3s}
+.lx-nav a.on,.lx-nav a:hover{color:#fff;opacity:1}
+.lx-nav a.on:after{transform:scaleX(1)}
+.lx-sec{padding:120px 0;border-bottom:1px solid var(--line);scroll-margin-top:100px}
+.lx-row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:center}
+.lx-sec.alt .lx-txt{order:2}
+.lx-sec.alt .lx-row{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
+.lx-no{display:flex;align-items:center;gap:12px;font-family:'Montserrat','Inter',sans-serif;font-size:13px;font-weight:600;letter-spacing:.16em;color:var(--mut)}
+.lx-no em{font-style:normal;font-family:inherit;display:inline-flex;align-items:center;gap:7px;padding:4px 11px;border:1px solid var(--line);border-radius:99px;letter-spacing:.02em;font-size:12px;color:rgba(255,255,255,.85)}
+.lx-no em:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--red);animation:lx-pulse 1.8s ease-in-out infinite}
+.lx-h2{margin:18px 0 0;font-size:clamp(28px,3.6vw,48px);font-weight:700;letter-spacing:-.03em;line-height:1.2;word-break:keep-all}
+.lx-p{margin:18px 0 0;font-size:17px;line-height:1.8;color:rgba(255,255,255,.76);word-break:keep-all;text-wrap:pretty}
+.lx-ul{list-style:none;margin:28px 0 0;padding:0;border-top:1px solid var(--line)}
+.lx-ul li{display:flex;gap:14px;align-items:baseline;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px;color:rgba(255,255,255,.86);word-break:keep-all}
+.lx-ul li:before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--red);transform:translateY(-2px)}
+.lx-demo{position:relative;background:#141416;border:1px solid var(--line);border-radius:22px;padding:18px;transition:border-color .3s}
+.lx-demo:hover{border-color:rgba(255,255,255,.3)}
+.lx-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;font-size:12px;color:var(--mut)}
+.lx-bar span{display:inline-flex;align-items:center;gap:8px;letter-spacing:.04em}
+.lx-bar span:before{content:"";width:7px;height:7px;border-radius:50%;background:#3DDC97;box-shadow:0 0 0 4px rgba(61,220,151,.16)}
+.lx-btns{display:flex;flex-wrap:wrap;gap:6px}
+.lx-btn{font:inherit;font-size:13px;font-weight:600;color:#fff;background:transparent;border:1px solid var(--line);border-radius:99px;padding:7px 13px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.lx-btn:hover{border-color:#fff}
+.lx-btn.on{background:#fff;color:#0A0A0A;border-color:#fff}
+.lx-hint{margin:12px 2px 0;font-size:12px;color:rgba(255,255,255,.45);line-height:1.6}
+.lx-rv{opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
+.lx-rv.in{opacity:1;transform:none}
+.lx-rv.d1{transition-delay:.12s}
+/* demo 1 */
+.d1{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+.d1-feed{position:relative;height:330px;overflow:hidden;border-radius:14px;background:#0C0C0D;padding:12px;display:flex;flex-direction:column;justify-content:flex-end;gap:8px}
+.d1-c{flex:none;background:#1B1B1E;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.9);animation:d1-in .5s cubic-bezier(.2,.8,.2,1);word-break:keep-all}
+@keyframes d1-in{from{opacity:0;transform:translateY(16px)}}
+.d1-c small{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;font-size:11px;color:var(--mut);letter-spacing:.04em}
+.d1-c small u{text-decoration:none;padding:2px 8px;border-radius:99px;font-weight:700;font-size:11px;background:rgba(255,255,255,.1);color:var(--mut);transition:background .35s,color .35s}
+.d1-c.pos small u{background:rgba(61,220,151,.18);color:#3DDC97}.d1-c.neg small u{background:rgba(229,83,63,.2);color:#FF8A76}.d1-c.neu small u{background:rgba(255,255,255,.14);color:#D2D2D7}
+.d1-side{display:flex;flex-direction:column;gap:14px;border-radius:14px;background:#0C0C0D;padding:16px}
+.d1-t{font-size:12px;letter-spacing:.1em;color:var(--mut);font-weight:600}
+.d1-m{display:flex;flex-direction:column;gap:12px}
+.d1-m div{display:grid;grid-template-columns:44px 1fr 26px;align-items:center;gap:10px;font-size:13px}
+.d1-m i{display:block;height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.d1-m i b{display:block;height:100%;width:0;border-radius:99px;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.d1-m .pos b{background:#3DDC97}.d1-m .neu b{background:#A1A1A6}.d1-m .neg b{background:var(--red)}
+.d1-m span:last-child{text-align:right;font-family:'Montserrat','Inter',sans-serif;font-weight:700}
+.d1-k{display:flex;flex-wrap:wrap;gap:6px;min-height:58px;align-content:flex-start}
+.d1-k span{padding:5px 10px;border-radius:99px;border:1px solid var(--line);font-size:12.5px;animation:d1-in .4s}
+.d1-n{margin-top:auto;font-size:12px;color:var(--mut)}
+.d1-n b{font-family:'Montserrat','Inter',sans-serif;font-size:26px;color:#fff;margin-right:6px;letter-spacing:-.02em}
+/* demo 2/3 */
+.d2-cv{display:block;width:100%;aspect-ratio:16/10;border-radius:14px;background:#0C0C0D;cursor:pointer;touch-action:manipulation}
+.d3-st{position:relative;width:100%;aspect-ratio:16/10;border-radius:14px;overflow:hidden;background:linear-gradient(180deg,#27303a 0%,#1d252d 46%,#1f3a2c 46%,#17301f 100%);cursor:crosshair;touch-action:none;user-select:none}
+.d3-st:before{content:"";position:absolute;left:0;right:0;top:46%;bottom:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 9%,transparent 9% 18%)}
+.d3-st:after{content:"";position:absolute;left:0;right:0;top:40%;height:6%;background:repeating-linear-gradient(90deg,rgba(255,255,255,.1) 0 2.2%,transparent 2.2% 3%)}
+.d3-bg{position:absolute;border-radius:50% 50% 18% 18%;background:#3a444f;opacity:.75}
+.d3-sub{position:absolute;width:11%;aspect-ratio:1/2.3;transform:translate(-50%,-50%);z-index:1}
+.d3-sub:before{content:"";position:absolute;left:28%;top:0;width:44%;aspect-ratio:1;border-radius:50%;background:#F2D3BC}
+.d3-sub:after{content:"";position:absolute;left:8%;right:8%;top:21%;bottom:0;border-radius:36% 36% 14% 14%;background:var(--red)}
+.d3-fr{position:absolute;z-index:2;border:2px solid #fff;border-radius:4px;box-shadow:0 0 0 2000px rgba(0,0,0,.62);transition:width .5s cubic-bezier(.2,.8,.2,1),height .5s cubic-bezier(.2,.8,.2,1);pointer-events:none;background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.28)) 33.33% 0/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.28)) 66.66% 0/1px 100% no-repeat,linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.28)) 0 33.33%/100% 1px no-repeat,linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,.28)) 0 66.66%/100% 1px no-repeat}
+.d3-fr span{position:absolute;left:-2px;top:-26px;background:#fff;color:#0A0A0A;font-family:'Montserrat','Inter',sans-serif;font-size:11px;font-weight:700;padding:3px 8px;border-radius:4px;letter-spacing:.04em}
+.lx-end{padding:120px 0;text-align:center}
+.lx-end h2{margin:0;font-size:clamp(24px,3.4vw,44px);font-weight:700;letter-spacing:-.03em;line-height:1.3;word-break:keep-all}
+.lx-end p{margin:18px auto 0;max-width:560px;font-size:17px;line-height:1.75;color:rgba(255,255,255,.72);word-break:keep-all;text-wrap:balance}
+@media(max-width:900px){.lx-row,.lx-sec.alt .lx-row{grid-template-columns:1fr;gap:36px}.lx-sec.alt .lx-txt{order:0}.lx-sec{padding:72px 0}}
+@media(max-width:640px){.lx-w{padding:0 20px}.lx-hero{min-height:0;padding:72px 0 96px}.lx-jump a{padding:10px 14px;font-size:13.5px}.lx-nav a{padding:13px 10px;font-size:13px}.lx-p{font-size:15px}.lx-ul li{font-size:14px}.lx-demo{padding:12px;border-radius:18px}.d1{grid-template-columns:1fr}.d1-feed{height:250px}.d1-k{min-height:0}.lx-bar{flex-wrap:wrap}.lx-end{padding:72px 0}.lx-end p{font-size:15px}.lx-scroll{display:none}}
+@media(prefers-reduced-motion:reduce){.lx-rv{opacity:1;transform:none;transition:none}.lx-h1 span i{animation:none;transform:none}.lx-scroll,.lx-ey:before,.lx-no em:before{animation:none}}
+</style></head>
 <body>
 <div id="dc-root"></div>
 <template id="dc-tpl">
@@ -77,8 +171,7 @@ a{color:inherit}a:hover{opacity:.75}
 </div>
 </header>
 
-<section style="background: #FFFFFF; padding: 51px 0 38px; border-bottom: 1px solid #D2D2D7"><div style="max-width: 1200px; margin: 0 auto; padding-left: 40px; padding-right: 40px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 13px; text-align: center"><h1 style="margin: 0; font-size: 45px; font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; color: #1D1D1F">Labs</h1><p style="margin: 0; font-size: 15px; font-weight: 500; line-height: 1.4; color: #1D1D1F">BUFF가 현장에서 직접 만들고 있는 기술</p></div></section>
-<section style="background: #FFFFFF; padding: 64px 0 120px"><div style="max-width: 1200px; margin: 0 auto; padding-left: 40px; padding-right: 40px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center"><p style="margin: 0; font-size: 21px; line-height: 1.6; color: #424245; max-width: 620px; word-break: keep-all; text-wrap: balance">더 정확한 분석과 기획, 더 빠른 결과물을 위해 현장에서 필요한 도구를 직접 만들고 있습니다.</p><div class="lb-g"><div class="lb-c"><div><span class="lb-n">01<em>개발 중</em></span><h3>AI 여론 분석</h3><p>기사, 커뮤니티, 유튜브 댓글 속 반응을 AI로 모아 분석해 팬들의 목소리를 기획의 근거로 씁니다.</p></div><ul><li>기사·커뮤니티·블로그·유튜브 댓글 통합 수집</li><li>감성·요인 단위 분류와 요약</li><li>기획에 바로 쓰는 리포트 출력</li></ul></div><div class="lb-c"><div><span class="lb-n">02<em>개발 중</em></span><h3>선수 자동 인식</h3><p>경기 사진과 영상 속 선수를 AI가 자동으로 인식하고 따라가며, 필요한 장면을 빠르게 찾아냅니다.</p></div><ul><li>사진·영상 속 선수 자동 인식</li><li>움직이는 선수를 따라가는 자동 추적</li><li>필요한 장면을 빠르게 검색</li></ul></div><div class="lb-c"><div><span class="lb-n">03<em>개발 중</em></span><h3>AI 이미지 솔루션</h3><p>경기 사진의 셀렉과 크롭을 자동화합니다. 피사체를 중심으로 구도를 잡아, 더 빠르게 일관된 결과물을 전달합니다.</p></div><ul><li>대량 경기 사진 자동 셀렉</li><li>피사체 중심 크롭 (16:9, 4:5)</li><li>빠르고 일관된 납품</li></ul></div></div><p style="margin: 24px 0 0; font-size: 16px; line-height: 1.7; color: #6E6E73">함께 개발하거나 현장에 도입해 보고 싶으시다면 문의해 주세요.</p></div></section>
+<main class="lx"><section class="lx-hero"><div class="lx-grid"></div><div class="lx-glow"></div><div class="lx-w"><div class="lx-ey">BUFF LABS</div><h1 class="lx-h1"><span><i>현장에서 필요한 도구를,</i></span><span><i>직접 만듭니다.</i></span></h1><p class="lx-sub">더 정확한 분석과 기획, 더 빠른 결과물을 위해 BUFF가 개발하고 있는 기술입니다.</p><div class="lx-jump"><a href="#lx-opinion" data-go="opinion"><b>01</b>AI 여론 분석</a><a href="#lx-tracking" data-go="tracking"><b>02</b>선수 자동 인식</a><a href="#lx-image" data-go="image"><b>03</b>AI 이미지 솔루션</a></div></div><i class="lx-scroll"></i></section><nav class="lx-nav" aria-label="Labs"><div class="lx-w"><a href="#lx-opinion" data-go="opinion"><b>01</b>AI 여론 분석</a><a href="#lx-tracking" data-go="tracking"><b>02</b>선수 자동 인식</a><a href="#lx-image" data-go="image"><b>03</b>AI 이미지 솔루션</a></div></nav><section class="lx-sec" id="lx-opinion"><div class="lx-w"><div class="lx-row"><div class="lx-txt lx-rv"><div class="lx-no">01<em>개발 중</em></div><h2 class="lx-h2">AI 여론 분석</h2><p class="lx-p">기사, 커뮤니티, 유튜브 댓글 속 반응을 AI로 모아 분석해 팬들의 목소리를 기획의 근거로 씁니다.</p><ul class="lx-ul"><li>기사·커뮤니티·블로그·유튜브 댓글 통합 수집</li><li>감성·요인 단위 분류와 요약</li><li>기획에 바로 쓰는 리포트 출력</li></ul></div><div class="lx-demo lx-rv d1x" data-demo="1"><div class="lx-bar"><span>예시 화면</span><div class="lx-btns"><button type="button" class="lx-btn">다시 보기</button></div></div><div class="d1"><div class="d1-feed"></div><div class="d1-side"><div class="d1-t">감성 분류</div><div class="d1-m"><div class="pos"><span>긍정</span><i><b></b></i><span>0</span></div><div class="neu"><span>중립</span><i><b></b></i><span>0</span></div><div class="neg"><span>부정</span><i><b></b></i><span>0</span></div></div><div class="d1-t">자주 나온 키워드</div><div class="d1-k"></div><div class="d1-n"><b>0</b>건 분석</div></div></div><p class="lx-hint">이해를 돕기 위한 예시 화면입니다. 실제 화면과 다를 수 있습니다.</p></div></div></div></section><section class="lx-sec alt" id="lx-tracking"><div class="lx-w"><div class="lx-row"><div class="lx-txt lx-rv"><div class="lx-no">02<em>개발 중</em></div><h2 class="lx-h2">선수 자동 인식</h2><p class="lx-p">경기 사진과 영상 속 선수를 AI가 자동으로 인식하고 따라가며, 필요한 장면을 빠르게 찾아냅니다.</p><ul class="lx-ul"><li>사진·영상 속 선수 자동 인식</li><li>움직이는 선수를 따라가는 자동 추적</li><li>필요한 장면을 빠르게 검색</li></ul></div><div class="lx-demo lx-rv d1x" data-demo="2"><div class="lx-bar"><span>예시 화면</span><div class="lx-btns"><button type="button" class="lx-btn on">#7</button><button type="button" class="lx-btn">#12</button><button type="button" class="lx-btn">#23</button></div></div><canvas class="d2-cv"></canvas><p class="lx-hint">선수를 누르면 추적 대상이 바뀝니다. 이해를 돕기 위한 예시 화면입니다. 실제 화면과 다를 수 있습니다.</p></div></div></div></section><section class="lx-sec" id="lx-image"><div class="lx-w"><div class="lx-row"><div class="lx-txt lx-rv"><div class="lx-no">03<em>개발 중</em></div><h2 class="lx-h2">AI 이미지 솔루션</h2><p class="lx-p">경기 사진의 셀렉과 크롭을 자동화합니다. 피사체를 중심으로 구도를 잡아, 더 빠르게 일관된 결과물을 전달합니다.</p><ul class="lx-ul"><li>대량 경기 사진 자동 셀렉</li><li>피사체 중심 크롭 (16:9, 4:5)</li><li>빠르고 일관된 납품</li></ul></div><div class="lx-demo lx-rv d1x" data-demo="3"><div class="lx-bar"><span>예시 화면</span><div class="lx-btns"><button type="button" class="lx-btn on" data-r="16:9">16:9</button><button type="button" class="lx-btn" data-r="4:5">4:5</button><button type="button" class="lx-btn" data-r="1:1">1:1</button></div></div><div class="d3-st"><i class="d3-bg" style="left:6%;top:22%;width:9%;height:26%"></i><i class="d3-bg" style="left:78%;top:26%;width:8%;height:22%"></i><i class="d3-bg" style="left:60%;top:30%;width:6%;height:18%"></i><div class="d3-sub"></div><div class="d3-fr"><span>16:9</span></div></div><p class="lx-hint">화면 위에서 움직이면 피사체가 따라오고, 크롭이 자동으로 맞춰집니다. 이해를 돕기 위한 예시 화면입니다. 실제 화면과 다를 수 있습니다.</p></div></div></div></section><section class="lx-end"><div class="lx-w lx-rv"><h2>현장에 먼저 써 보고 싶으신가요?</h2><p>함께 개발하거나 도입해 보고 싶으시다면 문의해 주세요.</p></div></section></main>
 <section style="padding: 96px 0; background-color: #1d1d1f">
 <div style="max-width: 1200px; margin: 0 auto; padding-left: 40px; padding-right: 40px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center">
 <h2 style="margin: 0; font-size: 48px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; color: #FFFFFF"><span style="display: inline-flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 0.28em">Let’s <img src="assets/de541288e60385660bcdb547a13a3d78.png" alt="BUFF" style="display: inline-block; height: 0.78em; width: auto; vertical-align: baseline; transform: translateY(0.02em)"> our moment</span></h2>
@@ -121,6 +214,94 @@ class Component extends DCLogic {
 renderVals() { return {}; }
 }
 (window.__teamReady||Promise.resolve()).then(function(){dcMount(Component)});
+</script>
+<script>
+(function(){
+var L={"d1": {"replay": "다시 보기", "sent": "감성 분류", "kw": "자주 나온 키워드", "n": "건 분석", "pos": "긍정", "neu": "중립", "neg": "부정", "wait": "분석 중", "items": [["유튜브", "하이라이트 편집 미쳤다, 몇 번을 돌려봄", "pos", "하이라이트"], ["커뮤니티", "현장 분위기가 그대로 느껴져요", "pos", "현장감"], ["기사", "대회 관중 수는 지난해와 비슷한 수준", "neu", ""], ["유튜브", "영상 자막이 조금 작아요", "neg", "자막"], ["블로그", "처음 본 종목인데 룰 설명이 친절했음", "pos", "룰 설명"], ["커뮤니티", "다음 시즌 일정은 언제 나오나요", "neu", "일정"], ["유튜브", "선수 인터뷰 콘텐츠 너무 좋아요", "pos", "인터뷰"], ["커뮤니티", "티켓 예매 페이지가 헷갈렸어요", "neg", "예매"], ["유튜브", "사진 색감 진짜 좋네요", "pos", "색감"]]}, "d2": {"track": "추적 중", "tip": "선수를 누르면 추적 대상이 바뀝니다."}};
+function ready(fn){var n=0;(function w(){var r=document.querySelector('#dc-root .lx');if(r)fn(r);else if(n++<600)requestAnimationFrame(w)})()}
+ready(function(root){
+var RM=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* hero spotlight */
+var hero=root.querySelector('.lx-hero');
+hero.addEventListener('pointermove',function(e){var r=hero.getBoundingClientRect();hero.style.setProperty('--mx',(e.clientX-r.left)+'px');hero.style.setProperty('--my',(e.clientY-r.top)+'px')});
+/* smooth anchors */
+[].forEach.call(root.querySelectorAll('a[data-go]'),function(a){a.addEventListener('click',function(e){var t=root.querySelector('#lx-'+a.getAttribute('data-go'));if(!t)return;e.preventDefault();t.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})})});
+/* reveal + nav state + demo visibility */
+var vis={};
+if('IntersectionObserver' in window){
+ var io=new IntersectionObserver(function(es){es.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{threshold:.18});
+ [].forEach.call(root.querySelectorAll('.lx-rv'),function(el){io.observe(el)});
+ var links=root.querySelectorAll('.lx-nav a');
+ var so=new IntersectionObserver(function(es){es.forEach(function(x){var id=x.target.id.slice(3);vis[id]=x.isIntersecting;if(x.isIntersecting){[].forEach.call(links,function(l){l.classList.toggle('on',l.getAttribute('data-go')===id)})}})},{rootMargin:'-40% 0px -50% 0px'});
+ [].forEach.call(root.querySelectorAll('.lx-sec'),function(s){so.observe(s)});
+ var dv=new IntersectionObserver(function(es){es.forEach(function(x){vis['d-'+x.target.getAttribute('data-demo')]=x.isIntersecting;if(x.isIntersecting&&x.target._start){x.target._start();x.target._start=null}})},{threshold:.25});
+ [].forEach.call(root.querySelectorAll('[data-demo]'),function(d){dv.observe(d)});
+}else{[].forEach.call(root.querySelectorAll('.lx-rv'),function(el){el.classList.add('in')})}
+function seen(k){return vis['d-'+k]!==false}
+/* demo 1: opinion */
+(function(){
+ var box=root.querySelector('[data-demo="1"]');if(!box)return;
+ var feed=box.querySelector('.d1-feed'),kw=box.querySelector('.d1-k'),num=box.querySelector('.d1-n b'),bars={pos:box.querySelector('.d1-m .pos'),neu:box.querySelector('.d1-m .neu'),neg:box.querySelector('.d1-m .neg')},timer=null,run=0;
+ function setBars(c,total){['pos','neu','neg'].forEach(function(k){bars[k].querySelector('b').style.width=(total?c[k]/L.d1.items.length*100:0)+'%';bars[k].lastElementChild.textContent=c[k]});num.textContent=total}
+ function play(){
+  clearTimeout(timer);var my=++run,i=0,c={pos:0,neu:0,neg:0};feed.textContent='';kw.textContent='';setBars(c,0);
+  (function step(){
+   if(my!==run)return;if(i>=L.d1.items.length)return;
+   var it=L.d1.items[i++],el=document.createElement('div');el.className='d1-c';
+   var sm=document.createElement('small'),src=document.createElement('span'),tag=document.createElement('u');src.textContent=it[0];tag.textContent=L.d1.wait;sm.appendChild(src);sm.appendChild(tag);
+   var tx=document.createElement('div');tx.textContent=it[1];el.appendChild(sm);el.appendChild(tx);feed.appendChild(el);
+   while(feed.children.length>5)feed.removeChild(feed.firstChild);
+   setTimeout(function(){if(my!==run)return;el.classList.add(it[2]);tag.textContent=L.d1[it[2]];c[it[2]]++;setBars(c,i);if(it[3]){var k=document.createElement('span');k.textContent=it[3];kw.appendChild(k)}},RM?0:520);
+   timer=setTimeout(step,RM?60:1250);
+  })();
+ }
+ box.querySelector('.lx-btn').addEventListener('click',play);box._start=play;
+})();
+/* demo 2: tracking */
+(function(){
+ var box=root.querySelector('[data-demo="2"]');if(!box)return;
+ var cv=box.querySelector('canvas'),cx=cv.getContext('2d'),btns=box.querySelectorAll('.lx-btn'),W=0,H=0,D=1,sel=0,trail=[];
+ var P=[[7,0],[12,0],[23,0],[4,0],[9,1],[15,1],[31,1],[2,1]].map(function(a,i){return{n:a[0],t:a[1],a:i*1.7+.3,b:i*2.3+1.1,sx:.24+.035*i,sy:.31+.04*((i*3)%5),ox:.2+.6*((i*37)%100)/100,oy:.22+.56*((i*53)%100)/100,x:0,y:0}});
+ function size(){var r=cv.getBoundingClientRect();D=Math.min(window.devicePixelRatio||1,2);W=r.width;H=r.height;cv.width=W*D;cv.height=H*D}
+ function pick(i){sel=i;trail=[];[].forEach.call(btns,function(b,k){b.classList.toggle('on',k===i)})}
+ [].forEach.call(btns,function(b,k){b.addEventListener('click',function(){pick(k)})});
+ cv.addEventListener('click',function(e){var r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,best=-1,bd=1e9;P.forEach(function(p,i){var d=(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y);if(d<bd){bd=d;best=i}});if(best>-1&&bd<60*60){if(best<3)pick(best);else{sel=best;trail=[];[].forEach.call(btns,function(b){b.classList.remove('on')})}}});
+ function draw(ts){
+  requestAnimationFrame(draw);if(!seen('2'))return;if(!W)size();
+  var t=RM?2:ts/1000;cx.setTransform(D,0,0,D,0,0);cx.clearRect(0,0,W,H);
+  cx.strokeStyle='rgba(255,255,255,.12)';cx.lineWidth=1;var m=W*.04;cx.strokeRect(m,m,W-2*m,H-2*m);cx.beginPath();cx.moveTo(W/2,m);cx.lineTo(W/2,H-m);cx.stroke();cx.beginPath();cx.arc(W/2,H/2,H*.16,0,6.283);cx.stroke();cx.strokeRect(m,H*.3,W*.1,H*.4);cx.strokeRect(W-m-W*.1,H*.3,W*.1,H*.4);
+  P.forEach(function(p){p.x=(p.ox+Math.sin(t*p.sx+p.a)*.16+Math.sin(t*p.sx*2.3+p.b)*.05)*W;p.y=(p.oy+Math.cos(t*p.sy+p.b)*.14+Math.sin(t*p.sy*1.7+p.a)*.05)*H;p.x=Math.max(m+14,Math.min(W-m-14,p.x));p.y=Math.max(m+14,Math.min(H-m-14,p.y))});
+  var s=P[sel];trail.push([s.x,s.y]);if(trail.length>46)trail.shift();
+  cx.beginPath();trail.forEach(function(q,i){i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1])});cx.strokeStyle='rgba(229,83,63,.55)';cx.lineWidth=2;cx.stroke();
+  var R=Math.max(7,W*.014);
+  P.forEach(function(p,i){cx.beginPath();cx.arc(p.x,p.y,R,0,6.283);cx.fillStyle=p.t?'#6E6E73':'#F5F5F7';cx.fill();cx.fillStyle=p.t?'#fff':'#0A0A0A';cx.font='700 '+Math.round(R*.95)+'px Montserrat,Inter,sans-serif';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(p.n,p.x,p.y+.5)});
+  var bw=R*4.4,bh=R*5.4,x=s.x-bw/2,y=s.y-bh/2,c=R*1.1;cx.strokeStyle='#E5533F';cx.lineWidth=2;
+  [[x,y,1,1],[x+bw,y,-1,1],[x,y+bh,1,-1],[x+bw,y+bh,-1,-1]].forEach(function(k){cx.beginPath();cx.moveTo(k[0]+k[2]*c,k[1]);cx.lineTo(k[0],k[1]);cx.lineTo(k[0],k[1]+k[3]*c);cx.stroke()});
+  var lab='#'+s.n+' · '+L.d2.track;cx.font='700 '+Math.max(11,Math.round(W*.02))+'px Montserrat,Inter,sans-serif';var tw=cx.measureText(lab).width+14,ly=y-24<4?y+bh+6:y-24,lx=Math.max(4,Math.min(W-tw-4,x));cx.fillStyle='#E5533F';cx.fillRect(lx,ly,tw,20);cx.fillStyle='#fff';cx.textAlign='left';cx.textBaseline='middle';cx.fillText(lab,lx+7,ly+10.5);
+ }
+ window.addEventListener('resize',function(){W=0});requestAnimationFrame(draw);
+})();
+/* demo 3: crop */
+(function(){
+ var box=root.querySelector('[data-demo="3"]');if(!box)return;
+ var st=box.querySelector('.d3-st'),sub=box.querySelector('.d3-sub'),fr=box.querySelector('.d3-fr'),lab=fr.querySelector('span'),btns=box.querySelectorAll('.lx-btn'),ratio=16/9,px=.5,py=.62,tx=.5,ty=.62,manual=0,fx=null,fy=null;
+ [].forEach.call(btns,function(b){b.addEventListener('click',function(){var r=b.getAttribute('data-r').split(':');ratio=r[0]/r[1];lab.textContent=b.getAttribute('data-r');[].forEach.call(btns,function(o){o.classList.toggle('on',o===b)})})});
+ function mv(e){var r=st.getBoundingClientRect();tx=Math.max(.08,Math.min(.92,(e.clientX-r.left)/r.width));ty=Math.max(.3,Math.min(.8,(e.clientY-r.top)/r.height));manual=performance.now()}
+ st.addEventListener('pointermove',mv);st.addEventListener('pointerdown',mv);
+ function tick(ts){
+  requestAnimationFrame(tick);if(!seen('3'))return;
+  var W=st.clientWidth,H=st.clientHeight;if(!W)return;
+  if(ts-manual>2200&&!RM){var t=ts/1000;tx=.5+Math.sin(t*.45)*.34;ty=.6+Math.sin(t*.8)*.1}
+  px+=(tx-px)*.09;py+=(ty-py)*.09;sub.style.left=(px*100)+'%';sub.style.top=(py*100)+'%';
+  var fh=H*.86,fw=fh*ratio;if(fw>W*.94){fw=W*.94;fh=fw/ratio}
+  var cx=px*W-fw/2,cy=py*H-fh*.56;cx=Math.max(W*.02,Math.min(W-fw-W*.02,cx));cy=Math.max(H*.04,Math.min(H-fh-H*.04,cy));
+  if(fx===null){fx=cx;fy=cy}fx+=(cx-fx)*.07;fy+=(cy-fy)*.07;
+  fr.style.width=fw+'px';fr.style.height=fh+'px';fr.style.transform='translate('+fx+'px,'+fy+'px)';
+ }
+ requestAnimationFrame(tick);
+})();
+});
+})();
 </script>
 <script src="site.js?v=m1201b" defer></script>
 </body>
