@@ -11,9 +11,13 @@ var BUFF_IMGW={thumbnail_url:800,photo_url:1200,avatar_url:400,logo_url:400,logo
 window.buffImg=function(u,w){
   var p=window.BUFF_CONFIG.url+'/storage/v1/object/public/';
   if(typeof u!=='string'||u.indexOf(p)!==0||!/\.(jpe?g|png|webp)(\?|$)/i.test(u)||/^\/admin(\/|$)/.test(location.pathname))return u;
-  return 'https://wsrv.nl/?url='+encodeURIComponent(u)+'&w='+(w||1600)+'&we&output=webp&q=80';
+  /* works/ 이미지는 Cloudflare R2(img.buffuniverse.co.kr)에서 가져와 wsrv.nl로 줄입니다. */
+  var s=u.slice(p.length),src=/^site-media\/works\//.test(s)?'https://img.buffuniverse.co.kr/'+s.slice(17):u;
+  return 'https://wsrv.nl/?url='+encodeURIComponent(src)+'&w='+(w||1600)+'&we&output=webp&q=80';
 };
-document.addEventListener('error',function(e){var im=e.target,m;if(im&&im.tagName==='IMG'&&/^https:\/\/wsrv\.nl\//.test(im.src)&&(m=im.src.match(/[?&]url=([^&]+)/)))im.src=decodeURIComponent(m[1])},true);
+document.addEventListener('error',function(e){var im=e.target,m;if(!im||im.tagName!=='IMG')return;
+  if(/^https:\/\/wsrv\.nl\//.test(im.src)&&(m=im.src.match(/[?&]url=([^&]+)/)))im.src=decodeURIComponent(m[1]);
+  else if(im.src.indexOf('https://img.buffuniverse.co.kr/')===0)im.src=window.BUFF_CONFIG.url+'/storage/v1/object/public/site-media/works/'+im.src.slice(31)},true);
 window.sbGet=function(table,query){
   var c=window.BUFF_CONFIG;
   return fetch(c.url+'/rest/v1/'+table+'?'+(query||''),{headers:{apikey:c.key}}).then(function(r){if(!r.ok)throw new Error(table+' '+r.status);return r.json()}).then(function(rows){
