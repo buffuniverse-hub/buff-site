@@ -9,10 +9,10 @@ window.BUFF_EN=document.documentElement.lang==='en';
    관리자 화면(/admin)에서는 원본 주소 그대로 씁니다. wsrv.nl이 실패하면 아래 error 처리기가 원본으로 다시 불러옵니다. */
 var BUFF_IMGW={thumbnail_url:800,photo_url:1200,avatar_url:400,logo_url:400,logo:400,poster:1200};
 window.buffImg=function(u,w){
-  var p=window.BUFF_CONFIG.url+'/storage/v1/object/public/';
-  if(typeof u!=='string'||u.indexOf(p)!==0||!/\.(jpe?g|png|webp)(\?|$)/i.test(u)||/^\/admin(\/|$)/.test(location.pathname))return u;
-  /* works/ 이미지는 Cloudflare R2(img.buffuniverse.co.kr)에서 가져와 wsrv.nl로 줄입니다. */
-  var s=u.slice(p.length),src=/^site-media\/works\//.test(s)?'https://img.buffuniverse.co.kr/'+s.slice(11):u;
+  var p=window.BUFF_CONFIG.url+'/storage/v1/object/public/site-media/',r='https://img.buffuniverse.co.kr/',src;
+  if(typeof u!=='string'||!/\.(jpe?g|png|webp)(\?|$)/i.test(u)||/^\/admin(\/|$)/.test(location.pathname))return u;
+  /* 이미지는 Cloudflare R2(img.buffuniverse.co.kr)에서 가져와 wsrv.nl로 줄입니다. 옛 Supabase 주소도 같은 경로의 R2 파일로 바꿔 줍니다. */
+  if(u.indexOf(p)===0)src=r+u.slice(p.length);else if(u.indexOf(r)===0)src=u;else return u;
   return 'https://wsrv.nl/?url='+encodeURIComponent(src)+'&w='+(w||1600)+'&we&output=webp&q=80';
 };
 document.addEventListener('error',function(e){var im=e.target,m;if(!im||im.tagName!=='IMG')return;
