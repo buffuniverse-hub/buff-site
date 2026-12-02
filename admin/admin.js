@@ -52,11 +52,17 @@ function shrink(file){
     img.onerror=function(){res(file)};img.src=u;
   });
 }
+var UPLOAD_URL='https://upload.buffuniverse.co.kr/upload';
+function r2put(name,blob,type){
+  return token().then(function(t){
+    return fetch(UPLOAD_URL+'?name='+encodeURIComponent(name),{method:'POST',headers:{Authorization:'Bearer '+t,apikey:C.key,'Content-Type':type},body:blob});
+  }).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok||!j.url)throw new Error(j.error||('업로드 실패 ('+r.status+')'));return j.url})});
+}
 function uploadVideo(file){
   if(file.size>50*1024*1024)return Promise.reject(new Error('영상이 50MB를 넘습니다. 용량을 줄여서(mp4, H.264) 올려 주세요.'));
   var ext=(file.name.split('.').pop()||'mp4').toLowerCase().replace(/[^a-z0-9]/g,'');if(ext==='m4v')ext='mp4';
   var name='videos/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
-  return api('POST','/storage/v1/object/'+BUCKET+'/'+name,file,{'Content-Type':file.type||'video/mp4','x-upsert':'false','cache-control':'max-age=31536000'}).then(function(){return C.url+'/storage/v1/object/public/'+BUCKET+'/'+name});
+  return r2put(name,file,file.type||'video/mp4');
 }
 function upload(file,folder){
   if(file.size>25*1024*1024)return Promise.reject(new Error('파일이 너무 큽니다. (25MB 이하)'));
@@ -64,7 +70,7 @@ function upload(file,folder){
     var ext=(b.type==='image/png'?'png':b.type==='image/webp'?'webp':'jpg');
     var name=(folder||'misc')+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
     if(b.size>10*1024*1024)throw new Error('이미지가 10MB를 넘습니다. 크기를 줄여서 올려 주세요.');
-    return api('POST','/storage/v1/object/'+BUCKET+'/'+name,b,{'Content-Type':b.type||'image/jpeg','x-upsert':'false','cache-control':'max-age=31536000'}).then(function(){return C.url+'/storage/v1/object/public/'+BUCKET+'/'+name});
+    return r2put(name,b,b.type||'image/jpeg');
   });
 }
 
