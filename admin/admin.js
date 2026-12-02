@@ -108,7 +108,7 @@ window.buffRest=rest;window.buffToast=toast;
   function F_(k,label,extra){var f=by[k]?by[k].slice():[k,label,'text'];if(label)f[1]=label;if(extra){f[3]=Object.assign({},f[3]||{},extra)}return f}
   T.works.fields=[
     ['_g','기본 정보','L'],
-    F_('title','프로젝트명'),F_('client','클라이언트'),F_('work_year','연도 (기간)'),F_('description','프로젝트 설명'),
+    F_('title','프로젝트명'),F_('parent_id','상위 대회 · 시리즈 순서 (시리즈로 묶을 때만 선택)'),F_('client','클라이언트'),F_('work_year','연도 (기간)'),F_('description','프로젝트 설명'),
     ['_g','분류','L'],
     F_('field','분야',{opts:[['sports','SPORTS'],['culture','LIFESTYLE (공연·행사·제품 등)']]}),
     F_('sports','종목',{when:function(F){return F.field!=='culture'}}),
