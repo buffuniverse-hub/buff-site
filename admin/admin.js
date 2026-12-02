@@ -120,7 +120,7 @@ window.buffRest=rest;window.buffToast=toast;
     ['_g','참여 · 공개','L'],
     F_('members','참여 멤버'),F_('published','사이트에 공개'),
     ['_g','영문 · 페이지 주소 — 저장하면 자동으로 채워집니다 (고칠 때만 열어 주세요)','fold'],
-    F_('title_en','[EN] 프로젝트명'),F_('client_en','[EN] 클라이언트'),['work_year_en','[EN] 연도','text'],F_('description_en','[EN] 프로젝트 설명'),
+    F_('title_en','[EN] 프로젝트명'),F_('series_name_en','[EN] 시리즈 이름 (시리즈일 때만)'),F_('client_en','[EN] 클라이언트'),['work_year_en','[EN] 연도','text'],F_('description_en','[EN] 프로젝트 설명'),
     F_('slug','페이지 주소 (비워 두면 자동 생성 · 한 번 정해지면 바꾸지 않는 걸 권장)'),
     ['_g','고급 설정','fold'],
     F_('template','상세 페이지 템플릿'),F_('sections','[템플릿 2] 섹션 구성 (JSON)'),F_('metrics','[템플릿 2] 성과 수치 (JSON)'),F_('pdf_url','포트폴리오 PDF 링크'),F_('sort_order','정렬 순서 (목록에서 드래그로도 바꿀 수 있음)')
@@ -255,7 +255,7 @@ function openForm(k,data){
       ['published_at','work_id','url','thumbnail_url'].forEach(function(n){if(body[n]==='')body[n]=null});
       if('thumb_zoom' in body){body.thumb_x=F.thumb_x==null?50:F.thumb_x;body.thumb_y=F.thumb_y==null?50:F.thumb_y}
       if(k==='works'){var cs0=(body.categories&&body.categories.length)?body.categories:[F.category||'photo'];body.categories=cs0;body.category=cs0[0]}
-      if(k==='works'&&'parent_id' in body){if(!body.parent_id)body.parent_id=null;body.series_order=body.parent_id?(F.series_order||0):0}
+      if(k==='works'&&'parent_id' in body){if(!body.parent_id)body.parent_id=null;body.series_order=body.parent_id?(F.series_order||0):0;body.series_name=body.parent_id?((F.series_name||'').trim()||null):null}
       if(k==='works'){if(!body.template)body.template='1';if(!Array.isArray(body.sections))body.sections=[];if(!Array.isArray(body.metrics))body.metrics=[]}
       if(body.videos)body.videos=body.videos.filter(function(v){return v.url&&v.url.trim()});
       if('slug' in body){var sg=function(x){return String(x||'').toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60).replace(/-+$/,'')};var sv=sg(body.slug)||sg(body.title_en||((body.title_line1_en||'')+' '+(body.title_line2_en||'')));body.slug=sv||null}
@@ -295,8 +295,9 @@ function field(f,F,ctx){
     sel.innerHTML='<option value="">없음 (일반 작품 · 대회)</option>'+opts.map(function(x){return '<option value="'+x.id+'"'+(F.parent_id===x.id?' selected':'')+'>'+esc(x.title)+'</option>'}).join('');
     var num=document.createElement('input');num.type='number';num.min='0';num.placeholder='순서';num.title='시리즈 순서 (작은 수가 먼저)';num.style.cssText='width:90px';num.value=F.series_order?F.series_order:'';num.disabled=!F.parent_id;
     var upd=function(){F.parent_id=sel.value||null;F.series_order=num.value===''?0:(parseInt(num.value,10)||0);num.disabled=!sel.value};
-    sel.onchange=upd;num.oninput=upd;sw.appendChild(sel);sw.appendChild(num);w.appendChild(sw);
-    var sh=document.createElement('div');sh.style.cssText='font-size:12px;color:#6E6E73;margin-top:6px;line-height:1.5';sh.textContent='대회를 고르면 이 작품은 그 대회의 시리즈가 됩니다. Works 목록에서는 숨고 대회 페이지에 카드로 나옵니다. 오른쪽 칸은 시리즈 순서(작은 수가 먼저)입니다.';w.appendChild(sh)}
+    var nm=document.createElement('input');nm.type='text';nm.placeholder='시리즈 이름 (예: 1주차 · 예선 · 결승) — 비우면 프로젝트명이 표시됩니다';nm.value=F.series_name||'';nm.style.cssText='margin-top:8px;width:100%;box-sizing:border-box';nm.disabled=!F.parent_id;nm.oninput=function(){F.series_name=this.value};
+    sel.addEventListener('change',function(){nm.disabled=!sel.value});sel.onchange=upd;num.oninput=upd;sw.appendChild(sel);sw.appendChild(num);w.appendChild(sw);w.appendChild(nm);
+    var sh=document.createElement('div');sh.style.cssText='font-size:12px;color:#6E6E73;margin-top:6px;line-height:1.5';sh.textContent='대회를 고르면 이 작품은 그 대회의 시리즈가 됩니다. Works 목록에서는 숨고 대회 페이지에 카드로 나옵니다. 오른쪽 칸은 시리즈 순서(작은 수가 먼저), 아래 칸은 대회 페이지 카드에 보일 시리즈 이름입니다.';w.appendChild(sh)}
   else if(type==='select'){inp=document.createElement('select');inp.innerHTML=o.opts.map(function(x){return '<option value="'+x[0]+'"'+(F[key]===x[0]?' selected':'')+'>'+esc(x[1])+'</option>'}).join('');inp.onchange=function(){F[key]=this.value};w.appendChild(inp)}
   else if(type==='workrefs'){var wb=document.createElement('div');w.appendChild(wb);if(!Array.isArray(F[key]))F[key]=[];
     (function draw(){var arr=F[key];if(!arr.length)arr.push('');
