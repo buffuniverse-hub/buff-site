@@ -131,11 +131,11 @@ function bindLists(){
   var jobs=[];
   var wl=$('[data-sb="works-list"]');
   if(wl){var cat=wl.getAttribute('data-cat');
-    jobs.push(getData('works','select=*&published=eq.true'+(cat==='all'?'':'&category=eq.'+cat)+'&order=sort_order.asc,created_at.asc').then(function(r){if(r.length)wl.innerHTML=worksHtml(r);if(window.__wfApply)window.__wfApply()}))}
+    jobs.push(getData('works','select=*&published=eq.true&parent_id=is.null'+(cat==='all'?'':'&category=eq.'+cat)+'&order=sort_order.asc,created_at.asc').then(function(r){if(r.length)wl.innerHTML=worksHtml(r);if(window.__wfApply)window.__wfApply()}))}
   var wf=$('[data-sb="works-featured"]');
   if(wf)jobs.push(getData('site_settings','select=*&key=eq.home_featured').catch(function(){return[]}).then(function(rows){
     var ids=rows[0]&&rows[0].value?String(rows[0].value).split(',').filter(Boolean):[];
-    var q=ids.length?getData('works','select=*&published=eq.true&id=in.('+ids.join(',')+')').then(function(r){return ids.map(function(i){return r.filter(function(w){return w.id===i})[0]}).filter(Boolean)}):getData('works','select=*&published=eq.true&featured=eq.true&order=sort_order.asc,created_at.asc&limit=4');
+    var q=ids.length?getData('works','select=*&published=eq.true&id=in.('+ids.join(',')+')').then(function(r){return ids.map(function(i){return r.filter(function(w){return w.id===i})[0]}).filter(Boolean)}):getData('works','select=*&published=eq.true&featured=eq.true&parent_id=is.null&order=sort_order.asc,created_at.asc&limit=4');
     return q}).then(function(r){if(r.length)wf.innerHTML=r.map(workCard).join('')}));
   if($('[data-sb="home-lead"]'))jobs.push(getData('site_settings','select=*').then(function(rows){
     var s={};rows.forEach(function(x){s[x.key]=x.value});
@@ -355,6 +355,28 @@ function addShare(app,w){
     }else copyLink(url,T.kakaoCopied);
   });
 }
+/* 시리즈: 대회 작품에는 설명 아래 시리즈 카드, 시리즈 작품에는 대회로 돌아가기 링크와 이전/다음 시리즈 */
+function addSeries(app,w){
+  var EN=!!window.BUFF_EN,sec=app.querySelector('.wk-sec')||app,ord='&order=series_order.asc,created_at.asc';
+  function card(x){var im=thumbOf(x)||(x.images||[])[0]||'';return '<a href="'+esc(wHref(x))+'" style="display:flex;flex-direction:column;gap:6px;text-decoration:none;text-align:center;min-width:0"><div style="position:relative;overflow:hidden;border-radius:18px;background:#F5F5F7;aspect-ratio:16/9;margin-bottom:10px">'+(im?'<img src="'+esc(im)+'" alt="'+esc(x.title)+'" loading="lazy" draggable="false" style="display:block;width:100%;height:100%;object-fit:cover;object-position:'+tx(x)+'% '+ty(x)+'%;transform:scale('+tz(x)/100+');transform-origin:'+tx(x)+'% '+ty(x)+'%">':'')+'</div><b style="display:block;font-size:20px;font-weight:700;line-height:1.3;color:#1D1D1F;word-break:keep-all">'+esc(x.title)+'</b>'+(x.work_year?'<span style="font-size:15px;color:#6E6E73">'+esc(x.work_year)+'</span>':'')+'</a>'}
+  if(w.parent_id){
+    Promise.all([getData('works','select=*&published=eq.true&id=eq.'+w.parent_id),getData('works','select=*&published=eq.true&parent_id=eq.'+w.parent_id+ord)]).then(function(res){
+      var p=res[0][0],sib=res[1]||[];if(!p)return;
+      var back=app.querySelector('.wk-top a');if(back){back.href=wHref(p);back.textContent='‹ '+p.title}
+      var i=-1;sib.forEach(function(x,k){if(x.id===w.id)i=k});
+      var prev=i>0?sib[i-1]:null,next=i>=0&&i<sib.length-1?sib[i+1]:null;if(!prev&&!next)return;
+      function lk(x,dir){if(!x)return '<span></span>';return '<a href="'+esc(wHref(x))+'" style="text-decoration:none;display:flex;flex-direction:column;gap:4px;max-width:48%'+(dir>0?';text-align:right;align-items:flex-end':'')+'"><small style="font-size:13px;color:#6E6E73">'+(dir<0?(EN?'‹ Previous series':'‹ 이전 시리즈'):(EN?'Next series ›':'다음 시리즈 ›'))+'</small><b style="font-size:17px;font-weight:700;color:#1D1D1F;word-break:keep-all">'+esc(x.title)+'</b></a>'}
+      var nav=document.createElement('nav');nav.className='wk-srs-nav';nav.style.cssText='display:flex;justify-content:space-between;gap:16px;max-width:900px;width:calc(100% - 2*clamp(16px,4vw,40px));margin:56px auto 0;padding-top:24px;border-top:1px solid #E5E5EA;box-sizing:border-box';nav.innerHTML=lk(prev,-1)+lk(next,1);sec.appendChild(nav);
+    }).catch(function(){});
+  }else{
+    getData('works','select=*&published=eq.true&parent_id=eq.'+w.id+ord).then(function(rows){
+      if(!rows||!rows.length)return;
+      var box=document.createElement('div');box.className='wk-srs';box.style.cssText='max-width:980px;margin:40px auto 8px;padding:0 clamp(16px,4vw,40px);box-sizing:border-box';
+      box.innerHTML='<h2 style="margin:0 0 20px;font-size:24px;font-weight:700;color:#1D1D1F">'+(EN?'Series':'시리즈')+' <span style="color:#6E6E73;font-weight:500">'+rows.length+'</span></h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:28px 24px">'+rows.map(card).join('')+'</div>';
+      var wrap=sec.querySelector('.wk-wrap');if(wrap)wrap.parentNode.insertBefore(box,wrap);else{box.style.cssText='max-width:1200px;margin:56px auto 72px;padding:0 24px;box-sizing:border-box';sec.appendChild(box)}
+    }).catch(function(){});
+  }
+}
 function workDetail(app){
   var st=document.createElement('style');st.textContent=WK_CSS;document.head.appendChild(st);
   var qk=qKey(),id=qk&&qk.v;
@@ -367,7 +389,7 @@ function workDetail(app){
     var c=CAT[w.category]||CAT.photo;
     var mem=(w.members||[]).map(function(n){var t=team.filter(function(x){return x.name===n||x.ko_name===n})[0]||{};
       return '<div style="display: flex; align-items: center; gap: 10px">'+(t.avatar_url?'<img src="'+esc(t.avatar_url)+'" alt="'+esc(t.name||n)+'" style="width: 32px; height: 32px; border-radius: 50%; object-fit: cover; object-position: top center; background: #F5F5F7">':'')+'<span style="font-size: 14px; font-weight: 700; color: #1D1D1F">'+esc(t.name||n)+'</span></div>'}).join('');
-    if(String(w.template)==='2'){loadW2(function(ok){if(ok){window.renderWork2(app,w,c[1],mem?'<div class="wk-credit"><em>참여 인물</em><div class="wk-people">'+mem+'</div></div>':'');addShare(app,w);addPress(app,w);justify(app);wireMedia(app)}else app.innerHTML='<p style="padding:120px 40px;text-align:center">'+(window.BUFF_EN?'Could not load the page. Please try again later.':'불러오지 못했습니다. 잠시 후 다시 시도해 주세요.')+'</p>'});return}
+    if(String(w.template)==='2'){loadW2(function(ok){if(ok){window.renderWork2(app,w,c[1],mem?'<div class="wk-credit"><em>참여 인물</em><div class="wk-people">'+mem+'</div></div>':'');addShare(app,w);addPress(app,w);justify(app);wireMedia(app);addSeries(app,w)}else app.innerHTML='<p style="padding:120px 40px;text-align:center">'+(window.BUFF_EN?'Could not load the page. Please try again later.':'불러오지 못했습니다. 잠시 후 다시 시도해 주세요.')+'</p>'});return}
     var media='';
     var vids='',ytv='',nyt=0;
     (Array.isArray(w.videos)?w.videos:[]).forEach(function(v){var i=ytId(v.url);if(!v.url)return;var igm=String(v.url).match(/instagram\.com\/(?:[\w.]+\/)?(p|reel|reels|tv)\/([\w-]+)/);if(igm&&v.poster){vids+='<figure class="wk-vid wk-igp" style="margin: 0"><a href="'+esc(v.url)+'" target="_blank" rel="noopener" aria-label="Instagram" style="position: relative; display: block; border-radius: 16px; overflow: hidden; background: #000"><img src="'+esc(v.poster)+'" alt="" loading="lazy" style="display: block; width: 100%; height: auto"><span style="position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24" fill="#1D1D1F" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span></a></figure>';return}if(igm){vids+='<figure class="wk-vid wk-ig" style="margin: 0"><div class="ig-wrap" style="position: relative; width: 100%; aspect-ratio: 400 / 740; overflow: hidden; border-radius: 16px; border: 1px solid #D2D2D7; background: #fff"><iframe src="https://www.instagram.com/'+(igm[1]==='p'?'p':'reel')+'/'+igm[2]+'/embed/" title="Instagram" loading="lazy" scrolling="no" allowtransparency="true" allowfullscreen style="position: absolute; left: 0; top: 0; display: block; width: 400px; height: 740px; border: 0; transform-origin: 0 0"></iframe></div></figure>';return}
@@ -387,7 +409,7 @@ function workDetail(app){
     +metaLine(w)
     +(w.description?'<div class="wk-desc">'+(/\n/.test(w.description)?w.description:w.description.replace(/([.!?。]|다\.)\s+/g,function(m,a){return a+'\n'})).trim().split(/\n\s*\n/).map(function(b){return '<p>'+b.split(/\n/).map(function(l){return esc(l.trim())}).join('<br>')+'</p>'}).join('')+'</div>':'')
     +'<div class="wk-wrap"><div class="wk-media">'+media+'</div></div>'+(mem?'<div class="wk-credit"><em>참여 인물</em><div class="wk-people">'+mem+'</div></div>':'')+'</section>';
-    wireMedia(app);justify(app);fitTitle(app);addShare(app,w);addPress(app,w);
+    wireMedia(app);justify(app);fitTitle(app);addShare(app,w);addPress(app,w);addSeries(app,w);
     (function(){function fit(){[].forEach.call(app.querySelectorAll('.wk-ig .ig-wrap'),function(x){var fr=x.firstChild;if(fr&&x.clientWidth)fr.style.transform='scale('+(x.clientWidth/400)+')'})}fit();window.addEventListener('resize',fit);setTimeout(fit,300)})();
   }).catch(function(){app.innerHTML='<p style="padding:120px 40px;text-align:center">불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>'});
 }
@@ -663,7 +685,7 @@ function reel(){
       return '<a class="reel-slide" href="'+esc(wHref(w))+'"><img src="'+esc(thumbOf(w))+'" alt="'+(hid?'':esc(w.title))+'"'+(hid?' aria-hidden="true"':'')+' style="object-position: '+tx(w)+'% '+ty(w)+'%; transform: scale('+tz(w)/100+'); transform-origin: '+tx(w)+'% '+ty(w)+'%"><div class="reel-cap"><small>'+cat+'</small><b>'+esc(w.title)+'</b></div></a>';
     }
     /* 관리자 페이지의 작업물·썸네일과 연동 */
-    if(window.sbGet)window.sbGet('works','select=*&published=eq.true&field=neq.culture&order=sort_order.asc').then(function(rows){
+    if(window.sbGet)window.sbGet('works','select=*&published=eq.true&field=neq.culture&parent_id=is.null&order=sort_order.asc').then(function(rows){
       rows=(rows||[]).filter(function(w){return thumbOf(w)});
       if(rows.length){row.innerHTML=rows.map(function(w){return slide(w,0)}).join('')+rows.map(function(w){return slide(w,1)}).join('');row.style.animation='none';void row.offsetWidth;row.style.animation='';}
     }).catch(function(){}).then(function(){setTimeout(speed,50);var im=row.querySelectorAll('img'),n=im.length;[].forEach.call(im,function(i){i.addEventListener('load',speed)})});
