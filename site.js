@@ -358,15 +358,11 @@ function addShare(app,w){
 /* 시리즈: 대회 작품에는 설명 아래 시리즈 카드, 시리즈 작품에는 대회로 돌아가기 링크와 이전/다음 시리즈 */
 function addSeries(app,w){
   var EN=!!window.BUFF_EN,sec=app.querySelector('.wk-sec')||app,ord='&order=series_order.asc,created_at.asc';
-  function card(x){var im=thumbOf(x)||(x.images||[])[0]||'';return '<a href="'+esc(wHref(x))+'" style="display:flex;flex-direction:column;gap:6px;text-decoration:none;text-align:center;min-width:0"><div style="position:relative;overflow:hidden;border-radius:18px;background:#F5F5F7;aspect-ratio:16/9;margin-bottom:10px">'+(im?'<img src="'+esc(im)+'" alt="'+esc(x.title)+'" loading="lazy" draggable="false" style="display:block;width:100%;height:100%;object-fit:cover;object-position:'+tx(x)+'% '+ty(x)+'%;transform:scale('+tz(x)/100+');transform-origin:'+tx(x)+'% '+ty(x)+'%">':'')+'</div><b style="display:block;font-size:20px;font-weight:700;line-height:1.3;color:#1D1D1F;word-break:keep-all">'+esc(x.title)+'</b>'+(x.work_year?'<span style="font-size:15px;color:#6E6E73">'+esc(x.work_year)+'</span>':'')+'</a>'}
+  function card(x){var im=thumbOf(x)||(x.images||[])[0]||'';return '<a href="'+esc(wHref(x))+'" style="display:flex;flex-direction:column;gap:6px;text-decoration:none;text-align:center;min-width:0"><div style="position:relative;overflow:hidden;border-radius:18px;background:#F5F5F7;aspect-ratio:16/9;margin-bottom:10px">'+(im?'<img src="'+esc(im)+'" alt="'+esc(x.title)+'" loading="lazy" draggable="false" style="display:block;width:100%;height:100%;object-fit:cover;object-position:'+tx(x)+'% '+ty(x)+'%;transform:scale('+tz(x)/100+');transform-origin:'+tx(x)+'% '+ty(x)+'%">':'')+'</div><b style="display:block;font-size:20px;font-weight:700;line-height:1.3;color:#1D1D1F;word-break:keep-all">'+esc(x.series_name||x.title)+'</b>'+(x.work_year?'<span style="font-size:15px;color:#6E6E73">'+esc(x.work_year)+'</span>':'')+'</a>'}
   if(w.parent_id){
-    Promise.all([getData('works','select=*&published=eq.true&id=eq.'+w.parent_id),getData('works','select=*&published=eq.true&parent_id=eq.'+w.parent_id+ord)]).then(function(res){
-      var p=res[0][0],sib=res[1]||[];if(!p)return;
+    getData('works','select=*&published=eq.true&id=eq.'+w.parent_id).then(function(res){
+      var p=res[0];if(!p)return;
       var back=app.querySelector('.wk-top a');if(back){back.href=wHref(p);back.textContent='‹ '+p.title}
-      var i=-1;sib.forEach(function(x,k){if(x.id===w.id)i=k});
-      var prev=i>0?sib[i-1]:null,next=i>=0&&i<sib.length-1?sib[i+1]:null;if(!prev&&!next)return;
-      function lk(x,dir){if(!x)return '<span></span>';return '<a href="'+esc(wHref(x))+'" style="text-decoration:none;display:flex;flex-direction:column;gap:4px;max-width:48%'+(dir>0?';text-align:right;align-items:flex-end':'')+'"><small style="font-size:13px;color:#6E6E73">'+(dir<0?(EN?'‹ Previous series':'‹ 이전 시리즈'):(EN?'Next series ›':'다음 시리즈 ›'))+'</small><b style="font-size:17px;font-weight:700;color:#1D1D1F;word-break:keep-all">'+esc(x.title)+'</b></a>'}
-      var nav=document.createElement('nav');nav.className='wk-srs-nav';nav.style.cssText='display:flex;justify-content:space-between;gap:16px;max-width:900px;width:calc(100% - 2*clamp(16px,4vw,40px));margin:56px auto 0;padding-top:24px;border-top:1px solid #E5E5EA;box-sizing:border-box';nav.innerHTML=lk(prev,-1)+lk(next,1);sec.appendChild(nav);
     }).catch(function(){});
   }else{
     getData('works','select=*&published=eq.true&parent_id=eq.'+w.id+ord).then(function(rows){
