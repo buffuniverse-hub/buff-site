@@ -37,10 +37,10 @@ window.buffInvoiceDocx=function(g){
     var items=tbl(cols,rows);
     // totals
     var tw=[2500,2300];
-    var trow=function(i,v,strong){var lab=T.tot[i][0]+(i===1?' '+g.vatLabel():'');var bd=strong?{top:{style:D.BorderStyle.SINGLE,size:4,color:BLACK},bottom:{style:D.BorderStyle.SINGLE,size:4,color:BLACK},left:{style:D.BorderStyle.SINGLE,size:4,color:BLACK},right:{style:D.BorderStyle.SINGLE,size:4,color:BLACK}}:GB;
-      return new D.TableRow({children:[cell(p([r(lab,{size:strong?20:18,bold:strong,color:strong?'FFFFFF':'4A4A4F'})].concat(T.tot[i][1]?[r('  '+T.tot[i][1],{size:13,color:strong?'B0B0B8':'9A9AA0'})]:[])),tw[0],{fill:strong?BLACK:undefined,borders:bd,mt:100,mb:100}),
+    var trow=function(i,v,strong){var tl=Array.isArray(i)?i:T.tot[i],lab=tl[0]+(i===1?' '+g.vatLabel():'');var bd=strong?{top:{style:D.BorderStyle.SINGLE,size:4,color:BLACK},bottom:{style:D.BorderStyle.SINGLE,size:4,color:BLACK},left:{style:D.BorderStyle.SINGLE,size:4,color:BLACK},right:{style:D.BorderStyle.SINGLE,size:4,color:BLACK}}:GB;
+      return new D.TableRow({children:[cell(p([r(lab,{size:strong?20:18,bold:strong,color:strong?'FFFFFF':'4A4A4F'})].concat(tl[1]?[r('  '+tl[1],{size:13,color:strong?'B0B0B8':'9A9AA0'})]:[])),tw[0],{fill:strong?BLACK:undefined,borders:bd,mt:100,mb:100}),
         cell(p(r(v,{size:strong?22:19,bold:strong,color:strong?'FFFFFF':INK}),{align:D.AlignmentType.RIGHT}),tw[1],{fill:strong?BLACK:undefined,borders:bd,mt:100,mb:100})]})};
-    var totals=tbl(tw,[trow(0,money(tt.sub)),trow(1,money(tt.vat)),trow(2,money(tt.tot),true)],{alignment:D.AlignmentType.RIGHT});
+    var totals=tbl(tw,(tt.disc>0?[trow(g.LB(0),money(tt.gross)),trow(g.LB(1),'-'+money(tt.disc))]:[]).concat([trow(0,money(tt.sub)),trow(1,money(tt.vat)),trow(2,money(tt.tot),true)]),{alignment:D.AlignmentType.RIGHT});
     // notes
     var QT=S.doc==='qt',pay=[];var pls=[S.bank,S.holder,S.acct,S.swift,S.bAd,S.hAd,S.hTel];
     {pay.push(p([r(T.pay[0],{size:18,bold:true})].concat(sub(T.pay)),{after:30}));
