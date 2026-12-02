@@ -355,7 +355,7 @@ function addShare(app,w){
     }else copyLink(url,T.kakaoCopied);
   });
 }
-/* 시리즈: 대회 작품에는 설명 아래 시리즈 카드, 시리즈 작품에는 대회로 돌아가기 링크와 이전/다음 시리즈 */
+/* 하위 갤러리: 대회 작품에는 설명 아래 갤러리 카드, 하위 갤러리에는 대회로 돌아가기 링크 */
 function addSeries(app,w){
   var EN=!!window.BUFF_EN,sec=app.querySelector('.wk-sec')||app,ord='&order=series_order.asc,created_at.asc';
   function card(x){var im=thumbOf(x)||(x.images||[])[0]||'';return '<a href="'+esc(wHref(x))+'" style="display:flex;flex-direction:column;gap:6px;text-decoration:none;text-align:center;min-width:0"><div style="position:relative;overflow:hidden;border-radius:18px;background:#F5F5F7;aspect-ratio:16/9;margin-bottom:10px">'+(im?'<img src="'+esc(im)+'" alt="'+esc(x.title)+'" loading="lazy" draggable="false" style="display:block;width:100%;height:100%;object-fit:cover;object-position:'+tx(x)+'% '+ty(x)+'%;transform:scale('+tz(x)/100+');transform-origin:'+tx(x)+'% '+ty(x)+'%">':'')+'</div><b style="display:block;font-size:20px;font-weight:700;line-height:1.3;color:#1D1D1F;word-break:keep-all">'+esc(x.series_name||x.title)+'</b>'+(x.work_year?'<span style="font-size:15px;color:#6E6E73">'+esc(x.work_year)+'</span>':'')+'</a>'}
@@ -368,7 +368,7 @@ function addSeries(app,w){
     getData('works','select=*&published=eq.true&parent_id=eq.'+w.id+ord).then(function(rows){
       if(!rows||!rows.length)return;
       var box=document.createElement('div');box.className='wk-srs';box.style.cssText='max-width:980px;margin:40px auto 8px;padding:0 clamp(16px,4vw,40px);box-sizing:border-box';
-      box.innerHTML='<h2 style="margin:0 0 20px;font-size:24px;font-weight:700;color:#1D1D1F">'+(EN?'Series':'시리즈')+' <span style="color:#6E6E73;font-weight:500">'+rows.length+'</span></h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:28px 24px">'+rows.map(card).join('')+'</div>';
+      box.innerHTML='<h2 style="margin:0 0 20px;font-size:24px;font-weight:700;color:#1D1D1F">'+(EN?'Galleries':'갤러리')+' <span style="color:#6E6E73;font-weight:500">'+rows.length+'</span></h2><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:28px 24px">'+rows.map(card).join('')+'</div>';
       var wrap=sec.querySelector('.wk-wrap');if(wrap)wrap.parentNode.insertBefore(box,wrap);else{box.style.cssText='max-width:1200px;margin:56px auto 72px;padding:0 24px;box-sizing:border-box';sec.appendChild(box)}
     }).catch(function(){});
   }
