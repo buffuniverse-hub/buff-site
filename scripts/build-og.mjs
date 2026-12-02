@@ -21,6 +21,7 @@ function thumb(w) {
   if (!t) t = (w.images || [])[0];
   if (!t) return `${SITE}/og-image.jpg`;
   // Storage 원본은 수 MB라 메신저 미리보기용으로 wsrv.nl에서 1200px JPG로 줄여서 씁니다. (Supabase Cached Egress 절약)
+  if (t.startsWith(`${R2}/`) && /\.(jpe?g|png|webp)(\?|$)/i.test(t)) return `https://wsrv.nl/?url=${encodeURIComponent(t)}&w=1200&we&output=jpg&q=82`;
   if (/\/storage\/v1\/object\/public\/.+\.(jpe?g|png|webp)(\?|$)/i.test(t)) { const m = t.match(R2RE); const src = m && R2OK.has(m[1]) ? `${R2}/${m[1]}` : t; return `https://wsrv.nl/?url=${encodeURIComponent(src)}&w=1200&we&output=jpg&q=82`; }
   return /^https?:\/\//.test(t) ? t : `${SITE}/${t.replace(/^\//, '')}`;
 }
