@@ -15,9 +15,11 @@ window.buffImg=function(u,w){
   if(u.indexOf(p)===0)src=r+u.slice(p.length);else if(u.indexOf(r)===0)src=u;else return u;
   return 'https://wsrv.nl/?url='+encodeURIComponent(src)+'&w='+(w||1600)+'&we&output=webp&q=80';
 };
-document.addEventListener('error',function(e){var im=e.target,m;if(!im||im.tagName!=='IMG')return;
-  if(/^https:\/\/wsrv\.nl\//.test(im.src)&&(m=im.src.match(/[?&]url=([^&]+)/)))im.src=decodeURIComponent(m[1]);
-  else if(im.src.indexOf('https://img.buffuniverse.co.kr/')===0)im.src=window.BUFF_CONFIG.url+'/storage/v1/object/public/site-media/'+im.src.slice(31)},true);
+/* 이미지가 안 뜰 때: wsrv 실패 → R2 원본, R2 실패 → wsrv 경유(이 PC가 img. 주소를 못 찾을 때) → Supabase 원본. 한 이미지에 최대 3번만 시도 */
+document.addEventListener('error',function(e){var im=e.target,m,R='https://img.buffuniverse.co.kr/',S=window.BUFF_CONFIG.url+'/storage/v1/object/public/site-media/',n;if(!im||im.tagName!=='IMG')return;
+  n=+(im.dataset.fb||0);if(n>=3)return;im.dataset.fb=n+1;
+  if(/^https:\/\/wsrv\.nl\//.test(im.src)&&(m=im.src.match(/[?&]url=([^&]+)/))){var u=decodeURIComponent(m[1]);im.src=(n>0&&u.indexOf(R)===0)?S+u.slice(R.length):u}
+  else if(im.src.indexOf(R)===0)im.src=n===0?'https://wsrv.nl/?url='+encodeURIComponent(im.src):S+im.src.slice(R.length)},true);
 window.sbGet=function(table,query){
   var c=window.BUFF_CONFIG;
   return fetch(c.url+'/rest/v1/'+table+'?'+(query||''),{headers:{apikey:c.key}}).then(function(r){if(!r.ok)throw new Error(table+' '+r.status);return r.json()}).then(function(rows){
