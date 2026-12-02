@@ -52,10 +52,12 @@ function shrink(file){
     img.onerror=function(){res(file)};img.src=u;
   });
 }
-var UPLOAD_URL='https://upload.buffuniverse.co.kr/upload';
+/* 새 주소(upload.)를 아직 못 찾는 DNS가 있으면 Worker 기본 주소로 다시 시도 */
+var UPLOAD_URLS=['https://upload.buffuniverse.co.kr/upload','https://shrill-field-55d9.buff-universe.workers.dev/upload'];
 function r2put(name,blob,type){
   return token().then(function(t){
-    return fetch(UPLOAD_URL+'?name='+encodeURIComponent(name),{method:'POST',headers:{Authorization:'Bearer '+t,apikey:C.key,'Content-Type':type},body:blob});
+    function go(k){return fetch(UPLOAD_URLS[k]+'?name='+encodeURIComponent(name),{method:'POST',headers:{Authorization:'Bearer '+t,apikey:C.key,'Content-Type':type},body:blob}).catch(function(e){if(k+1<UPLOAD_URLS.length)return go(k+1);throw new Error('업로드 서버에 연결하지 못했습니다. ('+e.message+')')})}
+    return go(0);
   }).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok||!j.url)throw new Error(j.error||('업로드 실패 ('+r.status+')'));return j.url})});
 }
 function uploadVideo(file){
