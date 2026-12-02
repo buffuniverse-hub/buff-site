@@ -13,7 +13,7 @@ const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').
 const clip = (s, n) => { s = String(s ?? '').replace(/\s+/g, ' ').trim(); return s.length > n ? s.slice(0, n - 1) + '…' : s; };
 const ytId = (u) => (String(u || '').match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/) || [])[1] || '';
 const R2 = 'https://img.buffuniverse.co.kr';
-const R2RE = /\/storage\/v1\/object\/public\/site-media\/works\/([^?#]+)/i;
+const R2RE = /\/storage\/v1\/object\/public\/site-media\/(works\/[^?#]+)/i;
 const R2OK = new Set(); // R2에 실제로 있는 works 이미지 키 (아래에서 HEAD로 확인)
 function thumb(w) {
   let t = w.thumbnail_url;
