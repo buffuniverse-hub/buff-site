@@ -84,8 +84,8 @@ var T={
   fields:[['category','분류','text',{ph:'Photo · Video · Branding · Notice 등',list:['Photo','Video','Branding','Notice']}],['title_line1','제목 1줄 (여기서 줄이 바뀝니다)','text'],['title_line2','제목 2줄 (비우면 한 줄로 이어집니다)','text'],['title_line1_en','[EN] Title line 1','text',{ph:'English version (비우면 한글 표시)'}],['title_line2_en','[EN] Title line 2','text'],['slug','페이지 주소 (영문 소문자·숫자·하이픈 · 비우면 영문 제목으로 자동)','text',{ph:'예: buff-snu-rugby-kit-sponsor → buffuniverse.co.kr/news-view?…'}],['summary_en','[EN] Summary','textarea',{rows:2}],['body_en','[EN] Body','textarea',{rows:9,help:'영문 본문. 비우면 영문 페이지에 한글 본문이 표시됩니다.'}],['source_tags_en','[EN] Source tags (comma separated)','tags'],['summary','목록 요약문','textarea',{rows:2}],['body','본문','textarea',{rows:9,help:'빈 줄을 넣으면 문단이 나뉩니다. ## 로 시작하는 줄은 소제목입니다. 유튜브·인스타그램(게시물/릴스) 주소만 한 줄로 적으면 영상·게시물이 바로 보입니다. 그 외 주소만 적으면 바로가기 버튼이 됩니다. 출처 박스는 아래 “출처 태그”와 “원문 링크” 칸에 입력하세요.'}],['thumbnail_url','대표 이미지','image'],['thumb_zoom','목록 썸네일 확대·위치 (슬라이더)','thumbframe'],['members','참여 인물','members'],['source_tags','출처 태그 (선택, 쉼표로 구분)','tags',{ph:'원문 기사, 스포츠잡알리오, 스포츠Q 김혜림 객원기자, 2026.06.30'}],['source_url','원문 링크 (선택)','text',{ph:'기사 또는 인스타그램·유튜브 등 SNS 주소 (비워 두면 버튼이 나오지 않습니다)'}],['embeds','인스타그램·유튜브 링크 (선택)','lines',{rows:3,help:'칸 하나에 링크 하나씩 넣고, 더 넣으려면 “+ 링크 추가”를 누르세요. 인스타그램 게시물·릴스, 유튜브 영상 주소를 넣으면 뉴스 본문 아래에 바로 재생·표시됩니다.'}],['published_at','게시일','date'],['related_work_ids','연관 프로젝트 (선택)','workrefs',{help:'뉴스 아래에 카드로 보여줄 프로젝트를 고르세요. 여러 개 추가할 수 있습니다.'}],['published','사이트에 공개','bool'],['sort_order','정렬 순서','int']],
   blank:function(){return{category:'Photo',published:true,sort_order:0,published_at:new Date().toISOString().slice(0,10)}}},
  works:{label:'Works',title:'작업물',order:'sort_order.asc,created_at.asc',hint:'카드를 드래그해서 순서를 바꾸면, 여기 배치한 순서(왼쪽 위 → 오른쪽 아래)가 그대로 Works 페이지에 보입니다. 영상 링크를 넣으면 사이트에 재생 버튼이 생깁니다.',
-  list:function(r){return{img:r.thumbnail_url,title:r.title,sub:(r.parent_id?'시리즈 · ':'')+((r.categories&&r.categories.length?r.categories:[r.category]).join(' · '))}},
-  fields:[['categories','분류 (브랜딩과 사진을 함께 한 프로젝트는 둘 다 선택)','cats'],['field','분야 (Works ALL / SPORTS / CULTURE)','select',{opts:[['sports','SPORTS (스포츠)'],['culture','LIFESTYLE (공연·행사·제품 등)']]}],['culture_type','LIFESTYLE 유형 (분야가 LIFESTYLE일 때 Works 필터에 사용)','select',{opts:[['','선택 안 함'],['performance','Performance (공연)'],['event','Event (행사)'],['product','Product (제품)'],['other','Other (기타)']]}],['sports','종목 (Works 필터)','sports'],['title','프로젝트명','text'],['title_en','[EN] Project name','text',{ph:'English version (비우면 한글 표시)'}],['parent_id','상위 대회 (시리즈로 묶을 때만 선택) · 순서','series'],['slug','페이지 주소 (영문 소문자·숫자·하이픈 · 비우면 영문 제목으로 자동)','text',{ph:'예: wlc-u20-jeju-2025 → buffuniverse.co.kr/work?wlc-u20-jeju-2025'}],['client','클라이언트','text',{ph:'예: 포카리스웨트'}],['client_en','[EN] Client','text'],['work_year','기간','text',{ph:'예: 2026 / 2026.09 ~ 2026.10'}],['description','프로젝트 설명','textarea',{rows:6}],['description_en','[EN] Description','textarea',{rows:6}],['thumbnail_url','목록 썸네일 (16:9 권장)','image'],['thumb_zoom','썸네일 확대·위치 (슬라이더)','thumbframe'],['images','상세 이미지','imagelist'],['videos','영상·인스타그램 링크 (YouTube / Instagram 게시물·릴스)','videos'],['press','관련 보도·기사 링크 (보도자료·기사 주소를 넣고 저장하면 작품 페이지에 미리보기 카드로 표시)','press'],['members','참여 멤버','members'],['template','상세 페이지 템플릿','select',{opts:[['1','템플릿 1 (기본)'],['2','템플릿 2 (상세형 · 마케팅/브랜딩 프로젝트 소개)']]}],['sections','[템플릿 2] 섹션 구성 (JSON · 영문은 _en 항목)','json',{rows:16}],['metrics','[템플릿 2] 성과 수치 (JSON · 영문은 _en 항목)','json',{rows:12}],['pdf_url','포트폴리오 PDF 링크 (구글 드라이브 공유 링크)','text',{ph:'https://drive.google.com/file/d/…/view  ("링크가 있는 모든 사용자"로 공유)'}],['published','사이트에 공개','bool'],['sort_order','정렬 순서','int']],
+  list:function(r){return{img:r.thumbnail_url,title:r.title,sub:(r.parent_id?'갤러리 · ':'')+((r.categories&&r.categories.length?r.categories:[r.category]).join(' · '))}},
+  fields:[['categories','분류 (브랜딩과 사진을 함께 한 프로젝트는 둘 다 선택)','cats'],['field','분야 (Works ALL / SPORTS / CULTURE)','select',{opts:[['sports','SPORTS (스포츠)'],['culture','LIFESTYLE (공연·행사·제품 등)']]}],['culture_type','LIFESTYLE 유형 (분야가 LIFESTYLE일 때 Works 필터에 사용)','select',{opts:[['','선택 안 함'],['performance','Performance (공연)'],['event','Event (행사)'],['product','Product (제품)'],['other','Other (기타)']]}],['sports','종목 (Works 필터)','sports'],['title','프로젝트명','text'],['title_en','[EN] Project name','text',{ph:'English version (비우면 한글 표시)'}],['parent_id','하위 갤러리','series'],['slug','페이지 주소 (영문 소문자·숫자·하이픈 · 비우면 영문 제목으로 자동)','text',{ph:'예: wlc-u20-jeju-2025 → buffuniverse.co.kr/work?wlc-u20-jeju-2025'}],['client','클라이언트','text',{ph:'예: 포카리스웨트'}],['client_en','[EN] Client','text'],['work_year','기간','text',{ph:'예: 2026 / 2026.09 ~ 2026.10'}],['description','프로젝트 설명','textarea',{rows:6}],['description_en','[EN] Description','textarea',{rows:6}],['thumbnail_url','목록 썸네일 (16:9 권장)','image'],['thumb_zoom','썸네일 확대·위치 (슬라이더)','thumbframe'],['images','상세 이미지','imagelist'],['videos','영상·인스타그램 링크 (YouTube / Instagram 게시물·릴스)','videos'],['press','관련 보도·기사 링크 (보도자료·기사 주소를 넣고 저장하면 작품 페이지에 미리보기 카드로 표시)','press'],['members','참여 멤버','members'],['template','상세 페이지 템플릿','select',{opts:[['1','템플릿 1 (기본)'],['2','템플릿 2 (상세형 · 마케팅/브랜딩 프로젝트 소개)']]}],['sections','[템플릿 2] 섹션 구성 (JSON · 영문은 _en 항목)','json',{rows:16}],['metrics','[템플릿 2] 성과 수치 (JSON · 영문은 _en 항목)','json',{rows:12}],['pdf_url','포트폴리오 PDF 링크 (구글 드라이브 공유 링크)','text',{ph:'https://drive.google.com/file/d/…/view  ("링크가 있는 모든 사용자"로 공유)'}],['published','사이트에 공개','bool'],['sort_order','정렬 순서','int']],
   blank:function(){return{category:'photo',categories:['photo'],field:'sports',published:true,featured:false,sort_order:0,tags:[],images:[],videos:[],members:[],sports:[],template:'1',sections:[],metrics:[],press:[]}}},
  clients:{label:'Clients',title:'고객사',order:'sort_order.asc',hint:'홈 화면 Our Clients 로고 목록입니다. 배경이 투명한 PNG를 권장합니다.',
   list:function(r){return{img:r.logo_url,title:r.name,sub:r.url||'링크 없음',contain:true}},
@@ -108,7 +108,7 @@ window.buffRest=rest;window.buffToast=toast;
   function F_(k,label,extra){var f=by[k]?by[k].slice():[k,label,'text'];if(label)f[1]=label;if(extra){f[3]=Object.assign({},f[3]||{},extra)}return f}
   T.works.fields=[
     ['_g','기본 정보','L'],
-    F_('title','프로젝트명'),F_('parent_id','상위 대회 · 시리즈 순서 (시리즈로 묶을 때만 선택)'),F_('client','클라이언트'),F_('work_year','연도 (기간)'),F_('description','프로젝트 설명'),
+    F_('title','프로젝트명'),F_('client','클라이언트'),F_('work_year','연도 (기간)'),F_('description','프로젝트 설명'),
     ['_g','분류','L'],
     F_('field','분야',{opts:[['sports','SPORTS'],['culture','LIFESTYLE (공연·행사·제품 등)']]}),
     F_('sports','종목',{when:function(F){return F.field!=='culture'}}),
@@ -116,11 +116,11 @@ window.buffRest=rest;window.buffToast=toast;
     F_('categories','작업 분류 (여러 개 선택 가능)'),
     ['_g','사진 · 영상','R'],
     F_('thumbnail_url','목록 썸네일 (16:9 권장 · 비워 두면 유튜브 영상 썸네일 자동 사용)'),F_('thumb_zoom','썸네일 확대 · 위치'),
-    F_('images','상세 이미지'),F_('videos','영상 링크 (YouTube · Instagram)'),F_('press','관련 보도 링크 (보도자료 · 기사 주소)'),
+    F_('images','상세 이미지'),F_('parent_id','하위 갤러리'),F_('videos','영상 링크 (YouTube · Instagram)'),F_('press','관련 보도 링크 (보도자료 · 기사 주소)'),
     ['_g','참여 · 공개','L'],
     F_('members','참여 멤버'),F_('published','사이트에 공개'),
     ['_g','영문 · 페이지 주소 — 저장하면 자동으로 채워집니다 (고칠 때만 열어 주세요)','fold'],
-    F_('title_en','[EN] 프로젝트명'),F_('series_name_en','[EN] 시리즈 이름 (시리즈일 때만)'),F_('client_en','[EN] 클라이언트'),['work_year_en','[EN] 연도','text'],F_('description_en','[EN] 프로젝트 설명'),
+    F_('title_en','[EN] 프로젝트명'),F_('series_name_en','[EN] 갤러리 이름 (하위 갤러리일 때만)'),F_('client_en','[EN] 클라이언트'),['work_year_en','[EN] 연도','text'],F_('description_en','[EN] 프로젝트 설명'),
     F_('slug','페이지 주소 (비워 두면 자동 생성 · 한 번 정해지면 바꾸지 않는 걸 권장)'),
     ['_g','고급 설정','fold'],
     F_('template','상세 페이지 템플릿'),F_('sections','[템플릿 2] 섹션 구성 (JSON)'),F_('metrics','[템플릿 2] 성과 수치 (JSON)'),F_('pdf_url','포트폴리오 PDF 링크'),F_('sort_order','정렬 순서 (목록에서 드래그로도 바꿀 수 있음)')
@@ -289,15 +289,51 @@ function field(f,F,ctx){
   else if(type==='json'){inp=document.createElement('textarea');inp.rows=o.rows||12;inp.spellcheck=false;inp.style.cssText='font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.5;white-space:pre;overflow:auto';
     inp.value=JSON.stringify(F[key]==null?[]:F[key],null,2);var jm=document.createElement('div');jm.style.cssText='font-size:12px;color:#d33;margin-top:4px;min-height:16px';
     inp.oninput=function(){try{F[key]=JSON.parse(this.value);this.style.borderColor='';jm.textContent=''}catch(e){this.style.borderColor='#d33';jm.textContent='JSON 형식 오류 — 고치기 전까지 이 칸은 저장되지 않습니다 ('+e.message+')'}};w.appendChild(inp);w.appendChild(jm)}
-  else if(type==='series'){var sw=document.createElement('div');sw.style.cssText='display:flex;gap:8px;align-items:center';
-    var sel=document.createElement('select');sel.style.cssText='flex:1;min-width:0';
-    var opts=(ctx.works||[]).filter(function(x){return x.id!==F.id&&!x.parent_id});
-    sel.innerHTML='<option value="">없음 (일반 작품 · 대회)</option>'+opts.map(function(x){return '<option value="'+x.id+'"'+(F.parent_id===x.id?' selected':'')+'>'+esc(x.title)+'</option>'}).join('');
-    var num=document.createElement('input');num.type='number';num.min='0';num.placeholder='순서';num.title='시리즈 순서 (작은 수가 먼저)';num.style.cssText='width:90px';num.value=F.series_order?F.series_order:'';num.disabled=!F.parent_id;
-    var upd=function(){F.parent_id=sel.value||null;F.series_order=num.value===''?0:(parseInt(num.value,10)||0);num.disabled=!sel.value};
-    var nm=document.createElement('input');nm.type='text';nm.placeholder='시리즈 이름 (예: 1주차 · 예선 · 결승) — 비우면 프로젝트명이 표시됩니다';nm.value=F.series_name||'';nm.style.cssText='margin-top:8px;width:100%;box-sizing:border-box';nm.disabled=!F.parent_id;nm.oninput=function(){F.series_name=this.value};
-    sel.addEventListener('change',function(){nm.disabled=!sel.value});sel.onchange=upd;num.oninput=upd;sw.appendChild(sel);sw.appendChild(num);w.appendChild(sw);w.appendChild(nm);
-    var sh=document.createElement('div');sh.style.cssText='font-size:12px;color:#6E6E73;margin-top:6px;line-height:1.5';sh.textContent='대회를 고르면 이 작품은 그 대회의 시리즈가 됩니다. Works 목록에서는 숨고 대회 페이지에 카드로 나옵니다. 오른쪽 칸은 시리즈 순서(작은 수가 먼저), 아래 칸은 대회 페이지 카드에 보일 시리즈 이름입니다.';w.appendChild(sh)}
+  else if(type==='series'){
+    var sw=document.createElement('div');w.appendChild(sw);
+    var note=function(t){var d=document.createElement('div');d.style.cssText='font-size:12px;color:#6E6E73;margin-top:6px;line-height:1.5';d.textContent=t;return d};
+    var parentPicker=function(box){
+      var row=document.createElement('div');row.style.cssText='display:flex;gap:8px;align-items:center';
+      var sel=document.createElement('select');sel.style.cssText='flex:1;min-width:0';
+      var opts=(ctx.works||[]).filter(function(x){return x.id!==F.id&&!x.parent_id});
+      sel.innerHTML='<option value="">없음 (하위 갤러리 아님)</option>'+opts.map(function(x){return '<option value="'+x.id+'"'+(F.parent_id===x.id?' selected':'')+'>'+esc(x.title)+'</option>'}).join('');
+      var num=document.createElement('input');num.type='number';num.min='0';num.placeholder='순서';num.title='갤러리 순서 (작은 수가 먼저)';num.style.cssText='width:90px';num.value=F.series_order?F.series_order:'';
+      var nm=document.createElement('input');nm.type='text';nm.placeholder='갤러리 이름 (예: 1주차 · 예선 · 결승) — 비우면 프로젝트명이 표시됩니다';nm.value=F.series_name||'';nm.style.cssText='margin-top:8px;width:100%;box-sizing:border-box';
+      var upd=function(){F.parent_id=sel.value||null;F.series_order=num.value===''?0:(parseInt(num.value,10)||0);num.disabled=nm.disabled=!sel.value};
+      sel.onchange=upd;num.oninput=upd;nm.oninput=function(){F.series_name=this.value};num.disabled=nm.disabled=!F.parent_id;
+      row.appendChild(sel);row.appendChild(num);box.appendChild(row);box.appendChild(nm);
+    };
+    if(F.parent_id){
+      sw.appendChild(note('이 작품은 아래 대회의 하위 갤러리입니다. 대회 페이지에 갤러리 카드로 나오고, Works 목록에서는 숨겨집니다. 오른쪽 칸은 순서(작은 수가 먼저), 아래 칸은 카드에 보일 갤러리 이름입니다.'));
+      var pb=document.createElement('div');pb.style.marginTop='8px';sw.appendChild(pb);parentPicker(pb);
+    }else{
+      var list=document.createElement('div');sw.appendChild(list);
+      var add=document.createElement('button');add.type='button';add.className='btn line sm';add.textContent='+ 하위 갤러리 만들기';add.style.marginTop='10px';sw.appendChild(add);
+      sw.appendChild(note('한 대회 안에 사진 묶음이 여러 개일 때(예: 1주차, 예선, 결승) 사용합니다. 하위 갤러리는 Works 목록에는 안 보이고, 이 작품 페이지에 카드로 나옵니다.'));
+      var kids=[];
+      if(F.id){
+        list.innerHTML='<div style="font-size:13px;color:#6E6E73">불러오는 중…</div>';
+        rest('GET','works','select=id,title,series_name,series_order,published&parent_id=eq.'+F.id+'&order=series_order.asc,created_at.asc').then(function(r){
+          kids=r||[];
+          list.innerHTML=kids.length?kids.map(function(x){return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F0F0F2"><span style="flex:1;min-width:0;font-size:14px"><b>'+esc(x.series_name||x.title)+'</b>'+(x.series_name?' <span style="color:#8E8E93">· '+esc(x.title)+'</span>':'')+(x.published?'':' <span style="color:#8E8E93">(비공개)</span>')+'</span><button type="button" class="btn line sm" data-kid="'+x.id+'">수정</button></div>'}).join(''):'<div style="font-size:13px;color:#6E6E73">아직 하위 갤러리가 없습니다.</div>';
+          [].forEach.call(list.querySelectorAll('[data-kid]'),function(b){b.onclick=function(){
+            if(!confirm('이 대회 편집 창을 닫고 하위 갤러리를 엽니다. 이 창에서 저장하지 않은 내용은 사라집니다. 계속할까요?'))return;
+            rest('GET','works','select=*&id=eq.'+b.getAttribute('data-kid')).then(function(r){if(r&&r[0])openForm('works',r[0])}).catch(function(e){alert(e.message)});
+          }});
+        }).catch(function(e){list.textContent='하위 갤러리를 불러오지 못했습니다: '+e.message});
+      }
+      add.onclick=function(){
+        if(!F.id){alert('먼저 이 대회를 저장한 뒤 하위 갤러리를 만들 수 있습니다.');return}
+        if(!confirm('이 대회 편집 창을 닫고 새 하위 갤러리 작성 창을 엽니다. 이 창에서 저장하지 않은 내용은 사라집니다. 계속할까요?'))return;
+        var max=kids.reduce(function(m,x){return Math.max(m,x.series_order||0)},0);
+        var d=T.works.blank();
+        Object.assign(d,{parent_id:F.id,series_order:max+1,series_name:'',categories:(F.categories||[]).slice(),category:F.category,field:F.field,culture_type:F.culture_type||null,sports:(F.sports||[]).slice(),client:F.client||'',client_en:F.client_en||''});
+        openForm('works',d);
+      };
+      var mv=document.createElement('details');mv.style.marginTop='12px';mv.innerHTML='<summary style="cursor:pointer;font-size:13px;color:#6E6E73">이 작품을 다른 대회의 하위 갤러리로 넣기</summary>';
+      var mb=document.createElement('div');mb.style.marginTop='8px';mv.appendChild(mb);parentPicker(mb);sw.appendChild(mv);
+    }
+  }
   else if(type==='select'){inp=document.createElement('select');inp.innerHTML=o.opts.map(function(x){return '<option value="'+x[0]+'"'+(F[key]===x[0]?' selected':'')+'>'+esc(x[1])+'</option>'}).join('');inp.onchange=function(){F[key]=this.value};w.appendChild(inp)}
   else if(type==='workrefs'){var wb=document.createElement('div');w.appendChild(wb);if(!Array.isArray(F[key]))F[key]=[];
     (function draw(){var arr=F[key];if(!arr.length)arr.push('');
