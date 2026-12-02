@@ -71,17 +71,18 @@ function bump(){var y=new Date().getFullYear(),k=(qt()?'buff_quote_seq_':'buff_i
 
 function termText(v){return v==='0'?'Due on receipt · 수령 즉시':'Net '+v+' · 발행 후 '+v+'일 이내'}
 function addTo(d,n){var x=new Date(d+'T00:00:00');x.setDate(x.getDate()+n);return today(x)}
-function totals(){var s=0;S.items.forEach(function(it){s+=(+it.qty||0)*(+it.price||0)});var sub,v,tot;
+function totals(){var s=0;S.items.forEach(function(it){s+=(+it.qty||0)*(+it.price||0)});var g=s,d=Math.min(Math.max(+S.disc||0,0),s);s-=d;var sub,v,tot;
   if(S.vm==='in'){tot=s;sub=rnd(s/1.1);v=rnd(tot-sub)}
   else if(S.vm==='ex'){sub=s;v=rnd(s*.1);tot=sub+v}
   else{sub=s;v=0;tot=s}
-  return{sub:sub,vat:v,tot:tot}}
+  return{gross:g,disc:d,sub:sub,vat:v,tot:tot}}
 function vmNote(){var ko=S.lang==='ko';return S.vm==='in'?(ko?'VAT 포함':'incl. VAT'):S.vm==='ex'?(ko?'VAT 별도':'excl. VAT'):''}
 function vatLabel(){return S.vm==='none'?'없음/None':'10%'}
+function LB(i){var a=[['소계','Items Total'],['할인','Discount']][i];return S.lang==='ko'?a:[a[1],a[0]]}
 function tx(){var t=TX[S.lang];if(!qt())return t;var ko=S.lang==='ko',c=JSON.parse(JSON.stringify(t));
   c.title=['QUOTATION','견적서'];c.dl[0]=ko?['견적서 번호','Quote No.']:['Quote No.','견적서 번호'];c.dl[2]=ko?['견적 유효기간','Valid Until']:['Valid Until','견적 유효기간'];
   c.tot[2]=ko?['총 견적금액','Total']:['Total','총 견적금액'];return c}
-window.buffInv={get:function(){return{notes:nt(),S:S,T:tx(),TX:TX,tt:totals(),money:money,fmtD:fmtD,vmNote:vmNote,vatLabel:vatLabel}}};
+window.buffInv={get:function(){return{notes:nt(),S:S,T:tx(),TX:TX,tt:totals(),money:money,fmtD:fmtD,vmNote:vmNote,vatLabel:vatLabel,LB:LB}}};
 
 var CSS='.ivw{display:grid;grid-template-columns:minmax(440px,1fr) var(--pvw,1fr);gap:20px;align-items:start}main{max-width:1560px!important;padding-top:20px!important;padding-bottom:16px!important}.bar.ivbar{margin-bottom:14px}.bar.ivbar h2{font-size:24px}.bar.ivbar .btn{padding:8px 16px;font-size:13.5px}p.hint.ivbar{display:none}.ivlt{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}.ivlt th,.ivlt td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line);font-size:14px}.ivlt th{font-size:12px;color:var(--mute);background:#fafafa}.ivlt tr.r{cursor:pointer}.ivlt tr.r:hover td{background:#f5f5f7}.ivlt .st{font-size:12px;font-weight:700;padding:3px 22px 3px 10px;border-radius:99px;background:#ececf0 url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%228%22 height=%225%22%3E%3Cpath d=%22M0 0l4 5 4-5z%22 fill=%22%23999%22/%3E%3C/svg%3E") no-repeat right 9px center;border:0;height:auto;width:auto;-webkit-appearance:none;appearance:none;cursor:pointer;color:#1d1d1f}.ivlt .st.ok{background-color:#0A0A0A;color:#fff}.ivw .sec{margin-bottom:16px;padding:22px}.ivw label{margin-top:12px}.ivw .sec h3{font-size:17px;margin-bottom:2px}'
 +'.ivit{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px;background:#fafafa}.ivit .g{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}.ivit .g label{margin-top:6px;font-size:11px}.ivit input,.ivit select{height:40px;padding:0 10px;font-size:14px;box-sizing:border-box;line-height:1.2}.ivit .h{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute);font-weight:600}'
@@ -113,7 +114,7 @@ function page(){
   +'<div class="ivhead"><div><div class="k">'+E(t.bill[0])+ph(t.bill)+'</div><div class="g">'+(bill||'&nbsp;')+'</div></div>'
   +'<div class="rt">'+t.dl.map(function(h,i){return '<div><div class="k">'+E(h[0])+ph(h)+'</div><div class="g">'+E(dv[i])+'</div></div>'}).join('')+'</div></div>'
   +'<table class="ivt"><thead><tr>'+th+'</tr></thead><tbody>'+rows+'</tbody></table>'
-  +'<table class="ivtot"><tbody>'+tot(0,money(tt.sub))+tot(1,money(tt.vat))+tot(2,money(tt.tot),1)+'</tbody></table>'
+  +'<table class="ivtot"><tbody>'+(tt.disc>0?[0,1].map(function(i){return '<tr><td>'+E(LB(i)[0])+(LB(i)[1]?'<small>'+E(LB(i)[1])+'</small>':'')+'</td><td>'+(i?'-':'')+money(i?tt.disc:tt.gross)+'</td></tr>'}).join(''):'')+tot(0,money(tt.sub))+tot(1,money(tt.vat))+tot(2,money(tt.tot),1)+'</tbody></table>'
   +'<div class="ivn">'+('<p><span class="k">'+E(t.pay[0])+ph(t.pay)+'</span><br>'+[S.bank,S.holder,S.acct,S.swift,S.bAd,S.hAd,S.hTel].map(function(v,i){return v?E(t.pl[i][0])+': '+E(v):''}).filter(Boolean).join('<br>')+'</p>')
   +(nt()?'<p>'+E(nt())+'</p>':'')+'<p class="ty">'+(qt()?'견적서를 검토해 주셔서 감사합니다. Thank you for your consideration.':'감사합니다. Thank you for your business!')+'</p></div></div>'
   +'<div class="ivfoot"><img src="'+LOGO+'" alt="BUFF"><div class="a"><b>'+E(S.fCo)+'</b><br>'+E(S.fAd)+(S.fAdK?'<br>'+E(S.fAdK):'')+'<br>'+E(S.fEm)+'<br>'+E(t.fl[3][0])+' / '+E(t.fl[3][1])+': '+E(S.fTx)+'</div></div></div>';
@@ -153,7 +154,7 @@ function loadDoc(id){
 }
 function draw(keep){
   if(!keep){S=ld();S.doc=docType;S.no=nextNo();S.issue=today();S.due=addDays(qt()?30:14);S.ts='14';S.terms=termText('14');
-  S.cCo='';S.cNm='';S.cAd='';S.cEm='';S.cTx='';S.status='draft';delete S.id;S.items=[{desc:'',sub:'',qty:1,unit:'',price:''}];}
+  S.disc='';S.cCo='';S.cNm='';S.cAd='';S.cEm='';S.cTx='';S.status='draft';delete S.id;S.items=[{desc:'',sub:'',qty:1,unit:'',price:''}];}
   var m=document.getElementById('main');
   m.innerHTML='<style>'+CSS+'</style><div class="bar ivbar"><h2>'+(qt()?'견적서 작성':'인보이스 발급')+'</h2><span id="ivst" class="hint" style="margin:0 8px 0 auto"></span><button class="btn line" id="ivlist" type="button">저장 목록</button><button class="btn line" id="ivreset" type="button">새로 작성</button><button class="btn line" id="ivprint" type="button">PDF로 저장 / 인쇄</button><button class="btn" id="ivdocx" type="button">Word(docx) 저장</button></div>'
   +'<p class="hint ivbar">입력하면 오른쪽 미리보기에 바로 반영되고 자동 저장됩니다.</p>'
@@ -164,7 +165,7 @@ function draw(keep){
   +sec(2,'번호 · 날짜',true,'<div class="grid2"><div>'+inp('no',qt()?'견적서 번호':'인보이스 번호',S.no)+'</div><div>'+inp('fNm','담당자 (Project Lead)',S.fNm)+'</div></div><div class="grid2"><div>'+inp('issue','발행일',S.issue,'date')+'</div><div>'+inp('due',qt()?'견적 유효기간':'결제 기한',S.due,'date')+'</div></div>'
     +'<label>결제 조건</label><select data-k="ts"><option value="7">Net 7 · 7일 이내</option><option value="14">Net 14 · 14일 이내</option><option value="30">Net 30 · 30일 이내</option><option value="60">Net 60 · 60일 이내</option><option value="0">Due on receipt · 수령 즉시</option><option value="custom">직접 입력</option></select><div id="ivterms" class="hide">'+inp('terms','결제 조건 직접 입력','','text','예: 50% 선금, 50% 납품 후')+'</div>')
   +sec(3,'고객 (공급받는 자)',true,'<div class="grid2"><div>'+inp('cCo','고객명 / 업체명',S.cCo)+'</div><div>'+inp('cNm','담당자 (선택)',S.cNm)+'</div></div>'+inp('cAd','주소',S.cAd)+'<div class="grid2"><div>'+inp('cEm','이메일 / 연락처',S.cEm)+'</div><div>'+inp('cTx','사업자등록번호 (선택)',S.cTx)+'</div></div>')
-  +sec(4,'서비스 내역',true,'<div id="ivitems">'+itemsForm()+'</div><button class="btn line sm" id="ivadd" type="button" style="margin-top:10px;width:100%">+ 항목 추가</button>')
+  +sec(4,'서비스 내역',true,'<div id="ivitems">'+itemsForm()+'</div><button class="btn line sm" id="ivadd" type="button" style="margin-top:10px;width:100%">+ 항목 추가</button>'+inp('disc','할인 금액 (선택)',fmtNum(S.disc),'text','예: 100,000'))
   +(sec(5,'입금 계좌',true,'<label>저장된 계좌</label><div class="ivrow" style="margin-top:0"><select id="ivacc" style="flex:1">'+accOpts()+'</select><button class="btn line sm" id="ivaccdel" type="button">삭제</button></div>'
     +'<details class="ivsub2"'+(S.bank?'':' open')+'><summary>계좌 정보 '+(S.bank?'<em>'+E(S.bank)+(S.holder?' · '+E(S.holder):'')+'</em>':'')+'</summary>'
     +'<div class="grid2"><div>'+inp('bank','은행명',S.bank)+'</div><div>'+inp('holder','예금주',S.holder)+'</div></div><div class="grid2"><div>'+inp('acct','계좌번호',S.acct)+'</div><div>'+inp('swift','SWIFT 코드',S.swift)+'</div></div>'
@@ -177,7 +178,7 @@ function draw(keep){
   [].forEach.call(m.querySelectorAll('select[data-k]'),function(s){s.value=S[s.getAttribute('data-k')]});
   if(S.ts==='custom'){document.getElementById('ivterms').classList.remove('hide');m.querySelector('[data-k=terms]').value=S.terms}
   m.querySelector('.ivform').addEventListener('input',function(e){var t=e.target,k=t.getAttribute('data-k');
-    if(k){S[k]=t.value;
+    if(k){S[k]=t.value;if(k==='disc'){S.disc=t.value.replace(/[^\d.]/g,'');t.value=fmtNum(S.disc)}
       var f=m.querySelector('[data-k=due]'),sel=m.querySelector('[data-k=ts]'),tm=document.getElementById('ivterms');
       if(qt()){}else if(k==='ts'){if(t.value==='custom'){m.querySelector('[data-k=terms]').value=S.terms}else{S.terms=termText(t.value);S.due=t.value==='0'?S.issue:addTo(S.issue,+t.value);f.value=S.due}}
       else if(k==='issue'&&S.ts!=='custom'){S.due=S.ts==='0'?S.issue:addTo(S.issue,+S.ts);f.value=S.due}
