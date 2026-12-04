@@ -109,6 +109,7 @@ window.buffRest=rest;window.buffToast=toast;
   T.works.fields=[
     ['_g','기본 정보','L'],
     F_('title','프로젝트명'),F_('client','클라이언트'),F_('work_year','연도 (기간)'),F_('description','프로젝트 설명'),
+    ['_g','갤러리 (시리즈별로 나눠 올릴 때)','L'],F_('parent_id','갤러리'),
     ['_g','분류','L'],
     F_('field','분야',{opts:[['sports','SPORTS'],['culture','LIFESTYLE (공연·행사·제품 등)']]}),
     F_('sports','종목',{when:function(F){return F.field!=='culture'}}),
@@ -116,7 +117,7 @@ window.buffRest=rest;window.buffToast=toast;
     F_('categories','작업 분류 (여러 개 선택 가능)'),
     ['_g','사진 · 영상','R'],
     F_('thumbnail_url','목록 썸네일 (16:9 권장 · 비워 두면 유튜브 영상 썸네일 자동 사용)'),F_('thumb_zoom','썸네일 확대 · 위치'),
-    F_('images','상세 이미지'),F_('parent_id','하위 갤러리'),F_('videos','영상 링크 (YouTube · Instagram)'),F_('press','관련 보도 링크 (보도자료 · 기사 주소)'),
+    F_('images','상세 이미지'),F_('videos','영상 링크 (YouTube · Instagram)'),F_('press','관련 보도 링크 (보도자료 · 기사 주소)'),
     ['_g','참여 · 공개','L'],
     F_('members','참여 멤버'),F_('published','사이트에 공개'),
     ['_g','영문 · 페이지 주소 — 저장하면 자동으로 채워집니다 (고칠 때만 열어 주세요)','fold'],
@@ -308,23 +309,28 @@ function field(f,F,ctx){
       var pb=document.createElement('div');pb.style.marginTop='8px';sw.appendChild(pb);parentPicker(pb);
     }else{
       var list=document.createElement('div');sw.appendChild(list);
-      var add=document.createElement('button');add.type='button';add.className='btn line sm';add.textContent='+ 하위 갤러리 만들기';add.style.marginTop='10px';sw.appendChild(add);
-      sw.appendChild(note('한 대회 안에 사진 묶음이 여러 개일 때(예: 1주차, 예선, 결승) 사용합니다. 하위 갤러리는 Works 목록에는 안 보이고, 이 작품 페이지에 카드로 나옵니다.'));
+      var add=document.createElement('button');add.type='button';add.className='btn line sm';add.textContent='+ 갤러리 생성하기';add.style.marginTop='10px';sw.appendChild(add);
+      sw.appendChild(note('한 대회 안에 사진 묶음이 여러 개일 때(예: SERIES 1~4, 예선·결승) 사용합니다. 갤러리는 Works 목록에는 안 보이고, 이 대회 페이지에 카드로 나옵니다. 갤러리마다 설명·사진·영상을 따로 입력할 수 있습니다.'));
       var kids=[];
       if(F.id){
         list.innerHTML='<div style="font-size:13px;color:#6E6E73">불러오는 중…</div>';
-        rest('GET','works','select=id,title,series_name,series_order,published&parent_id=eq.'+F.id+'&order=series_order.asc,created_at.asc').then(function(r){
-          kids=r||[];
-          list.innerHTML=kids.length?kids.map(function(x){return '<div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #F0F0F2"><span style="flex:1;min-width:0;font-size:14px"><b>'+esc(x.series_name||x.title)+'</b>'+(x.series_name?' <span style="color:#8E8E93">· '+esc(x.title)+'</span>':'')+(x.published?'':' <span style="color:#8E8E93">(비공개)</span>')+'</span><button type="button" class="btn line sm" data-kid="'+x.id+'">수정</button></div>'}).join(''):'<div style="font-size:13px;color:#6E6E73">아직 하위 갤러리가 없습니다.</div>';
+        var drawKids=function(){
+          list.innerHTML=kids.length?kids.map(function(x,i){return '<div style="display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid #F0F0F2"><span style="width:22px;color:#8E8E93;font-size:13px;text-align:center">'+(i+1)+'</span><input type="text" value="'+esc(x.series_name||'')+'" placeholder="'+esc(x.title)+'" data-nm="'+x.id+'" style="flex:1;min-width:0">'+(x.published?'':'<span style="font-size:12px;color:#8E8E93">비공개</span>')+'<button type="button" class="btn line sm" data-up="'+i+'"'+(i?'':' disabled')+'>↑</button><button type="button" class="btn line sm" data-dn="'+i+'"'+(i<kids.length-1?'':' disabled')+'>↓</button><button type="button" class="btn line sm" data-kid="'+x.id+'">내용 수정</button></div>'}).join('')+'<div style="font-size:12px;color:#6E6E73;margin-top:8px">이름을 고치거나 ↑↓로 순서를 바꾸면 바로 저장됩니다. 사진·설명은 "내용 수정"에서 입력합니다.</div>':'<div style="font-size:13px;color:#6E6E73">아직 갤러리가 없습니다. 아래 "+ 갤러리 생성하기"로 만들어 보세요.</div>';
+          [].forEach.call(list.querySelectorAll('[data-nm]'),function(el){el.onchange=function(){var id=el.getAttribute('data-nm'),v=el.value.trim();rest('PATCH','works','id=eq.'+id,{series_name:v||null},{Prefer:'return=minimal'}).then(function(){kids.forEach(function(x){if(x.id===id)x.series_name=v||null});toast('갤러리 이름을 저장했습니다.')}).catch(function(e){toast(e.message,true)})}});
+          var move=function(i,d){var j=i+d;if(j<0||j>=kids.length)return;var t=kids[i];kids[i]=kids[j];kids[j]=t;
+            Promise.all(kids.map(function(x,n){x.series_order=n+1;return rest('PATCH','works','id=eq.'+x.id,{series_order:n+1},{Prefer:'return=minimal'})})).then(function(){toast('순서를 저장했습니다.')}).catch(function(e){toast(e.message,true)});drawKids()};
+          [].forEach.call(list.querySelectorAll('[data-up]'),function(b){b.onclick=function(){move(+b.getAttribute('data-up'),-1)}});
+          [].forEach.call(list.querySelectorAll('[data-dn]'),function(b){b.onclick=function(){move(+b.getAttribute('data-dn'),1)}});
           [].forEach.call(list.querySelectorAll('[data-kid]'),function(b){b.onclick=function(){
-            if(!confirm('이 대회 편집 창을 닫고 하위 갤러리를 엽니다. 이 창에서 저장하지 않은 내용은 사라집니다. 계속할까요?'))return;
+            if(!confirm('이 대회 편집 창을 닫고 갤러리 편집 창을 엽니다. 이 창에서 저장하지 않은 내용은 사라집니다. 계속할까요?'))return;
             rest('GET','works','select=*&id=eq.'+b.getAttribute('data-kid')).then(function(r){if(r&&r[0])openForm('works',r[0])}).catch(function(e){alert(e.message)});
           }});
-        }).catch(function(e){list.textContent='하위 갤러리를 불러오지 못했습니다: '+e.message});
+        };
+        rest('GET','works','select=id,title,series_name,series_order,published&parent_id=eq.'+F.id+'&order=series_order.asc,created_at.asc').then(function(r){kids=r||[];drawKids()}).catch(function(e){list.textContent='갤러리를 불러오지 못했습니다: '+e.message});
       }
       add.onclick=function(){
         if(!F.id){alert('먼저 이 대회를 저장한 뒤 하위 갤러리를 만들 수 있습니다.');return}
-        if(!confirm('이 대회 편집 창을 닫고 새 하위 갤러리 작성 창을 엽니다. 이 창에서 저장하지 않은 내용은 사라집니다. 계속할까요?'))return;
+        if(!confirm('이 대회 편집 창을 닫고 새 갤러리 작성 창을 엽니다. 이 창에서 저장하지 않은 내용은 사라집니다. 계속할까요?'))return;
         var max=kids.reduce(function(m,x){return Math.max(m,x.series_order||0)},0);
         var d=T.works.blank();
         Object.assign(d,{parent_id:F.id,series_order:max+1,series_name:'',categories:(F.categories||[]).slice(),category:F.category,field:F.field,culture_type:F.culture_type||null,sports:(F.sports||[]).slice(),client:F.client||'',client_en:F.client_en||''});
