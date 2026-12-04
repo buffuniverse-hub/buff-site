@@ -235,7 +235,7 @@ function openForm(k,data){
   var d=T[k],isNew=!data.id,F=data;
   Promise.all([(k==='news'||k==='works')?rest('GET','works','select=id,title,category,parent_id&order=title.asc'):null,(k==='works'||k==='news')?rest('GET','team_members','select=name&order=sort_order.asc'):null]).then(function(ex){
     var works=ex[0]||[],team=ex[1]||[];
-    var h='<div class="ov"><div class="panel"><h3>'+esc(d.title)+(isNew?' 추가':' 수정')+'</h3><div id="fe"></div><div class="err" id="ferr"></div><div class="foot"><button class="btn line" id="cancel">취소</button><button class="btn" id="save">저장</button></div></div></div>';
+    var h='<div class="ov"><div class="panel"><h3>'+(k==='works'&&F.parent_id?'갤러리'+(isNew?' 추가':' 편집')+(function(){var p=works.filter(function(x){return x.id===F.parent_id})[0];return p?' <span style="font-weight:500;color:#6E6E73">· '+esc(p.title)+'</span>':''})():esc(d.title)+(isNew?' 추가':' 수정'))+'</h3><div id="fe"></div><div class="err" id="ferr"></div><div class="foot"><button class="btn line" id="cancel">취소</button><button class="btn" id="save">저장</button></div></div></div>';
     $('#modal').innerHTML=h;
     var F0=JSON.parse(JSON.stringify(F));
     var box=$('#fe');
@@ -247,13 +247,14 @@ function openForm(k,data){
       var el=field(f,F,{works:works,team:team});cur.appendChild(el);if(f[3]&&f[3].when)conds.push([el,f[3].when]);
     });
     function refresh(){conds.forEach(function(c){c[0].style.display=c[1](F)?'':'none'})}
+    var F1=JSON.stringify(F);window.__formDirty=function(){return JSON.stringify(F)!==F1};
     refresh();['change','input','click'].forEach(function(ev){box.addEventListener(ev,function(){setTimeout(refresh,0)})});
     $('#cancel').onclick=close;
     if(k==='works'&&F.parent_id){
       var bk=document.createElement('button');bk.type='button';bk.className='btn line';bk.textContent='‹ 프로젝트로';bk.style.marginRight='auto';
       $('.foot').insertBefore(bk,$('#cancel'));
       bk.onclick=function(){
-        if(JSON.stringify(F)!==JSON.stringify(F0)&&!confirm('저장하지 않은 내용이 사라집니다. 프로젝트 창으로 돌아갈까요?'))return;
+        if(window.__formDirty()&&!confirm('저장하지 않은 내용이 사라집니다. 프로젝트 창으로 돌아갈까요?'))return;
         rest('GET','works','select=*&id=eq.'+F.parent_id).then(function(r){if(r&&r[0])openForm('works',r[0]);else toast('프로젝트를 찾지 못했습니다.',true)}).catch(function(e){toast(e.message,true)});
       };
     }
@@ -270,7 +271,7 @@ function openForm(k,data){
       if('slug' in body){var sg=function(x){return String(x||'').toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60).replace(/-+$/,'')};var sv=sg(body.slug)||sg(body.title_en||((body.title_line1_en||'')+' '+(body.title_line2_en||'')));body.slug=sv||null}
       if(!isNew){var ch={};Object.keys(body).forEach(function(n){var o=F0[n]===undefined?null:F0[n];if(JSON.stringify(body[n])!==JSON.stringify(o))ch[n]=body[n]});body=ch;if(!Object.keys(body).length){close();toast('바뀐 내용이 없어 저장하지 않았습니다.');return}}
       var req=isNew?rest('POST',k,'',body,{Prefer:'return=minimal'}):rest('PATCH',k,'id=eq.'+F.id,body,{Prefer:'return=minimal'});
-      req.then(function(){close();toast('저장했습니다. 사이트에 바로 반영됩니다.');drawList(k)}).catch(function(e){$('#ferr').textContent=/slug/.test(e.message)?'페이지 주소가 다른 항목과 겹치거나 형식이 맞지 않습니다. 영문 소문자·숫자·하이픈(-)만 써 주세요.':e.message;btn.disabled=false;btn.textContent='저장'});
+      req.then(function(){var pid=k==='works'&&F.parent_id;toast('저장했습니다. 사이트에 바로 반영됩니다.');drawList(k);if(pid)rest('GET','works','select=*&id=eq.'+pid).then(function(r){if(r&&r[0])openForm('works',r[0]);else close()}).catch(close);else close()}).catch(function(e){$('#ferr').textContent=/slug/.test(e.message)?'페이지 주소가 다른 항목과 겹치거나 형식이 맞지 않습니다. 영문 소문자·숫자·하이픈(-)만 써 주세요.':e.message;btn.disabled=false;btn.textContent='저장'});
     };
   });
 }
@@ -322,23 +323,35 @@ function field(f,F,ctx){
       var kids=[];
       if(F.id){
         list.innerHTML='<div style="font-size:13px;color:#6E6E73">불러오는 중…</div>';
+        var kth=function(x){var u=x.thumbnail_url||(x.images||[])[0]||'';if(!u){var v=(x.videos||[]).filter(function(v){return v&&(v.poster||ytId(v.url))})[0];if(v)u=v.poster||'https://i.ytimg.com/vi/'+ytId(v.url)+'/mqdefault.jpg'}if(!u)return '';u=srcUrl(u);return /^https?:.*\.(jpe?g|png|webp)(\?|$)/i.test(u)&&!/ytimg/.test(u)?'https://wsrv.nl/?url='+encodeURIComponent(u)+'&w=480&output=webp&q=75':u};
+        var openKid=function(id){
+          if(window.__formDirty&&window.__formDirty()&&!confirm('이 프로젝트 창에서 저장하지 않은 내용이 있습니다. 저장하지 않고 갤러리 편집으로 넘어갈까요?'))return;
+          rest('GET','works','select=*&id=eq.'+id).then(function(r){if(r&&r[0])openForm('works',r[0])}).catch(function(e){toast(e.message,true)})};
         var drawKids=function(){
-          list.innerHTML=kids.length?kids.map(function(x,i){return '<div style="display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid #F0F0F2"><span style="width:22px;color:#8E8E93;font-size:13px;text-align:center">'+(i+1)+'</span><input type="text" value="'+esc(x.series_name||'')+'" placeholder="'+esc(x.title)+'" data-nm="'+x.id+'" style="flex:1;min-width:0">'+(x.published?'':'<span style="font-size:12px;color:#8E8E93">비공개</span>')+'<button type="button" class="btn line sm" data-up="'+i+'"'+(i?'':' disabled')+'>↑</button><button type="button" class="btn line sm" data-dn="'+i+'"'+(i<kids.length-1?'':' disabled')+'>↓</button><button type="button" class="btn line sm" data-kid="'+x.id+'">내용 수정</button></div>'}).join('')+'<div style="font-size:12px;color:#6E6E73;margin-top:8px">이름을 고치거나 ↑↓로 순서를 바꾸면 바로 저장됩니다. 사진·설명은 "내용 수정"에서 입력합니다.</div>':'<div style="font-size:13px;color:#6E6E73">아직 갤러리가 없습니다. 아래 "+ 갤러리 생성하기"로 만들어 보세요.</div>';
-          [].forEach.call(list.querySelectorAll('[data-nm]'),function(el){el.onchange=function(){var id=el.getAttribute('data-nm'),v=el.value.trim();rest('PATCH','works','id=eq.'+id,{series_name:v||null},{Prefer:'return=minimal'}).then(function(){kids.forEach(function(x){if(x.id===id)x.series_name=v||null});toast('갤러리 이름을 저장했습니다.')}).catch(function(e){toast(e.message,true)})}});
+          list.innerHTML=kids.length?'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px">'+kids.map(function(x,i){var t=kth(x),n=(x.images||[]).length;
+            return '<div style="border:1px solid #E5E5EA;border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column">'
+            +'<div data-kid="'+x.id+'" title="눌러서 갤러리 편집" style="position:relative;aspect-ratio:16/9;background:#F5F5F7;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#8E8E93;font-size:12px">'+(t?'<img src="'+esc(t)+'" alt="" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:'+(x.thumb_x==null?50:x.thumb_x)+'% '+(x.thumb_y==null?50:x.thumb_y)+'%">':'썸네일 없음')
+            +'<span style="position:absolute;left:8px;top:8px;min-width:22px;height:22px;padding:0 6px;box-sizing:border-box;border-radius:11px;background:rgba(0,0,0,.72);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center">'+(i+1)+'</span>'
+            +'<span style="position:absolute;right:8px;bottom:8px;padding:3px 8px;border-radius:10px;background:rgba(0,0,0,.72);color:#fff;font-size:11px">사진 '+n+'</span></div>'
+            +'<div style="padding:10px;display:flex;flex-direction:column;gap:8px">'
+            +'<input type="text" value="'+esc(x.series_name||'')+'" placeholder="갤러리 이름 (예: SERIES '+(i+1)+')" data-nm="'+x.id+'" style="padding:8px 10px;font-size:14px;font-weight:700">'
+            +'<label style="display:flex;align-items:center;gap:6px;font-size:13px;color:#424245;margin:0;cursor:pointer"><input type="checkbox" data-pub="'+x.id+'"'+(x.published?' checked':'')+' style="width:auto;margin:0">사이트에 공개</label>'
+            +'<div style="display:flex;gap:6px"><button type="button" class="btn line sm" data-up="'+i+'"'+(i?'':' disabled')+' title="앞으로" style="padding:7px 10px">←</button><button type="button" class="btn line sm" data-dn="'+i+'"'+(i<kids.length-1?'':' disabled')+' title="뒤로" style="padding:7px 10px">→</button><button type="button" class="btn sm" data-kid="'+x.id+'" style="flex:1">편집</button></div>'
+            +'</div></div>'}).join('')+'</div><div style="font-size:12px;color:#6E6E73;margin-top:10px;line-height:1.5">이름·공개·순서(← →)는 바꾸는 즉시 저장됩니다. 설명·사진·영상·썸네일은 카드를 눌러 편집하고, 저장하면 이 프로젝트 창으로 돌아옵니다.</div>':'<div style="font-size:13px;color:#6E6E73">아직 갤러리가 없습니다. 아래 "+ 갤러리 생성하기"로 만들어 보세요.</div>';
+          var patch=function(id,body,msg,undo){rest('PATCH','works','id=eq.'+id,body,{Prefer:'return=minimal'}).then(function(){kids.forEach(function(x){if(x.id===id)Object.assign(x,body)});toast(msg)}).catch(function(e){toast(e.message,true);if(undo)undo()})};
+          [].forEach.call(list.querySelectorAll('[data-nm]'),function(el){el.onchange=function(){patch(el.getAttribute('data-nm'),{series_name:el.value.trim()||null},'갤러리 이름을 저장했습니다.')}});
+          [].forEach.call(list.querySelectorAll('[data-pub]'),function(el){el.onchange=function(){var on=el.checked;patch(el.getAttribute('data-pub'),{published:on},on?'공개로 바꿨습니다.':'비공개로 바꿨습니다.',function(){el.checked=!on})}});
           var move=function(i,d){var j=i+d;if(j<0||j>=kids.length)return;var t=kids[i];kids[i]=kids[j];kids[j]=t;
             Promise.all(kids.map(function(x,n){x.series_order=n+1;return rest('PATCH','works','id=eq.'+x.id,{series_order:n+1},{Prefer:'return=minimal'})})).then(function(){toast('순서를 저장했습니다.')}).catch(function(e){toast(e.message,true)});drawKids()};
           [].forEach.call(list.querySelectorAll('[data-up]'),function(b){b.onclick=function(){move(+b.getAttribute('data-up'),-1)}});
           [].forEach.call(list.querySelectorAll('[data-dn]'),function(b){b.onclick=function(){move(+b.getAttribute('data-dn'),1)}});
-          [].forEach.call(list.querySelectorAll('[data-kid]'),function(b){b.onclick=function(){
-            if(!confirm('이 대회 편집 창을 닫고 갤러리 편집 창을 엽니다. 이 창에서 저장하지 않은 내용은 사라집니다. 계속할까요?'))return;
-            rest('GET','works','select=*&id=eq.'+b.getAttribute('data-kid')).then(function(r){if(r&&r[0])openForm('works',r[0])}).catch(function(e){alert(e.message)});
-          }});
+          [].forEach.call(list.querySelectorAll('[data-kid]'),function(b){b.onclick=function(){openKid(b.getAttribute('data-kid'))}});
         };
-        rest('GET','works','select=id,title,series_name,series_order,published&parent_id=eq.'+F.id+'&order=series_order.asc,created_at.asc').then(function(r){kids=r||[];drawKids()}).catch(function(e){list.textContent='갤러리를 불러오지 못했습니다: '+e.message});
+        rest('GET','works','select=id,title,series_name,series_order,published,thumbnail_url,thumb_x,thumb_y,images,videos&parent_id=eq.'+F.id+'&order=series_order.asc,created_at.asc').then(function(r){kids=r||[];drawKids()}).catch(function(e){list.textContent='갤러리를 불러오지 못했습니다: '+e.message});
       }
       add.onclick=function(){
-        if(!F.id){alert('먼저 이 대회를 저장한 뒤 하위 갤러리를 만들 수 있습니다.');return}
-        if(!confirm('이 대회 편집 창을 닫고 새 갤러리 작성 창을 엽니다. 이 창에서 저장하지 않은 내용은 사라집니다. 계속할까요?'))return;
+        if(!F.id){alert('먼저 이 프로젝트를 저장한 뒤 갤러리를 만들 수 있습니다.');return}
+        if(window.__formDirty&&window.__formDirty()&&!confirm('이 프로젝트 창에서 저장하지 않은 내용이 있습니다. 저장하지 않고 새 갤러리 작성으로 넘어갈까요?'))return;
         var max=kids.reduce(function(m,x){return Math.max(m,x.series_order||0)},0);
         var d=T.works.blank();
         Object.assign(d,{parent_id:F.id,series_order:max+1,series_name:'',categories:(F.categories||[]).slice(),category:F.category,field:F.field,culture_type:F.culture_type||null,sports:(F.sports||[]).slice(),client:F.client||'',client_en:F.client_en||''});
