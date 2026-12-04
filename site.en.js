@@ -118,8 +118,10 @@ function renderNews(box,rows){
   box.onclick=function(e){var b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-c')){cur=b.getAttribute('data-c');pg=1;draw()}else if(b.hasAttribute('data-p')){pg=+b.getAttribute('data-p');draw();box.scrollIntoView({behavior:'smooth',block:'start'})}};
   draw();
 }
+/* 고객사 로고: 가로세로 비율이 달라도 보이는 면적이 비슷하도록 크기를 맞춘다 */
+window.__clFit=function(i){var r=i.naturalWidth/i.naturalHeight;if(!r)return;var k=i.getAttribute('data-cl')==='s'?.15:.19,w=Math.sqrt(k*r*10/16),h=w*16/(10*r);if(w>.7){w=.7;h=w*16/(10*r)}if(h>.64){h=.64;w=h*10*r/16}i.style.maxWidth='none';i.style.maxHeight='none';i.style.width=(w*100).toFixed(1)+'%';i.style.height='auto'};
 function clientItem(c,clone){
-  var img='<img src="'+esc(c.logo_url)+'" alt="'+esc(c.name)+'" style="display: block; width: auto; max-width: '+(/포카리|pocari/i.test(c.name||'')?'44%':'62%')+'; max-height: '+(/포카리|pocari/i.test(c.name||'')?'40%':'56%')+'; object-fit: contain">';
+  var img='<img src="'+esc(c.logo_url)+'" alt="'+esc(c.name)+'" data-cl="'+(/포카리|pocari/i.test(c.name||'')?'s':'')+'" onload="window.__clFit&&__clFit(this)" style="display: block; width: auto; max-width: 62%; max-height: 56%; object-fit: contain">';
   return '<a class="client-item" href="'+esc(c.url||'#clients')+'"'+(c.url?' target="_blank" rel="noopener"':'')+' aria-label="'+esc(c.name)+'"'+(clone?' aria-hidden="true" tabindex="-1"':'')+' style="aspect-ratio: 16 / 10; background: #FFFFFF; border-radius: 18px; display: flex; align-items: center; justify-content: center">'+img+'</a>';
 }
 function positionCard(p){
