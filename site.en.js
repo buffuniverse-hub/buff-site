@@ -120,7 +120,7 @@ function renderNews(box,rows){
 }
 function clientItem(c,clone){
   var img='<img src="'+esc(c.logo_url)+'" alt="'+esc(c.name)+'" style="display: block; width: auto; max-width: '+(/포카리|pocari/i.test(c.name||'')?'44%':'62%')+'; max-height: '+(/포카리|pocari/i.test(c.name||'')?'40%':'56%')+'; object-fit: contain">';
-  return '<a class="client-item" href="'+esc(c.url||'#clients')+'"'+(c.url?' target="_blank" rel="noopener"':'')+' aria-label="'+esc(c.name)+'"'+(clone?' aria-hidden="true" tabindex="-1"':'')+' style="flex: 0 0 auto; width: 240px; aspect-ratio: 4 / 3; background: #FFFFFF; border-radius: 18px; display: flex; align-items: center; justify-content: center">'+img+'</a>';
+  return '<a class="client-item" href="'+esc(c.url||'#clients')+'"'+(c.url?' target="_blank" rel="noopener"':'')+' aria-label="'+esc(c.name)+'"'+(clone?' aria-hidden="true" tabindex="-1"':'')+' style="aspect-ratio: 16 / 10; background: #FFFFFF; border-radius: 18px; display: flex; align-items: center; justify-content: center">'+img+'</a>';
 }
 function positionCard(p){
   return '<div style="flex: 1 1 300px; max-width: 380px; min-width: 0; box-sizing: border-box; padding: 32px 28px; border-radius: 18px; background: #F5F5F7; text-align: left"><div style="font-size: 24px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: #1D1D1F">'+esc(p.title)+'</div><div style="margin-top: 10px; font-size: 17px; line-height: 1.5; color: #424245; word-break: keep-all">'+esc(p.description)+'</div></div>';
@@ -145,7 +145,7 @@ function bindLists(){
   var nl=$('[data-sb="news-list"]');
   if(nl)jobs.push(getData('news','select=*&published=eq.true&order=sort_order.asc,published_at.desc').then(function(r){renderNews(nl,r)}));
   var cl=$('[data-sb="clients"]');
-  if(cl)jobs.push(getData('clients','select=*&published=eq.true&order=sort_order.asc').then(function(r){r=r.filter(function(c){return c.logo_url});if(r.length)cl.innerHTML=r.map(function(c){return clientItem(c)}).join('')+r.map(function(c){return clientItem(c,1)}).join('')}));
+  if(cl)jobs.push(getData('clients','select=*&published=eq.true&order=sort_order.asc').then(function(r){r=r.filter(function(c){return c.logo_url});if(r.length)cl.innerHTML=r.map(function(c){return clientItem(c)}).join('')}));
   var ps=$('[data-sb="positions"]');
   if(ps)jobs.push(getData('career_positions','select=*&is_open=eq.true&order=sort_order.asc').then(function(r){if(r.length)ps.innerHTML=r.map(positionCard).join('')}));
   if($('[data-sb="career-headline"]'))jobs.push(getData('site_settings','select=*').then(function(rows){
