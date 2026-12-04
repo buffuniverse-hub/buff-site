@@ -68,10 +68,10 @@ h1.t{font-size:clamp(28px,4vw,44px);font-weight:700;letter-spacing:-.02em;margin
 <script>
 var G=function(h1,h2){return 'linear-gradient(135deg,hsl('+h1+' 70% 38%),hsl('+h2+' 75% 22%))'};
 var SERIES=[
- {id:'s1',name:'SERIES 1',date:'2026.03',venue:'강원 춘천',n:24,h:[210,240]},
- {id:'s2',name:'SERIES 2',date:'2026.05',venue:'경북 안동',n:32,h:[8,330]},
- {id:'s3',name:'SERIES 3',date:'2026.07',venue:'전남 여수',n:28,h:[150,190]},
- {id:'s4',name:'SERIES 4',date:'2026.09.29 – 10.06',venue:'제주 조천체육관',n:36,h:[30,350]}
+ {id:'s1',desc:'개막 시리즈. 새 시즌의 첫 경기를 앞두고 선수들의 긴장과 설렘을 담았습니다.',name:'SERIES 1',date:'2026.03',venue:'강원 춘천',n:24,h:[210,240]},
+ {id:'s2',desc:'시즌 중반의 접전. 단식과 복식에서 이어진 풀세트 승부 위주로 기록했습니다.',name:'SERIES 2',date:'2026.05',venue:'경북 안동',n:32,h:[8,330]},
+ {id:'s3',desc:'여름 시리즈. 코트 밖 선수단과 팬들의 표정까지 함께 담았습니다.',name:'SERIES 3',date:'2026.07',venue:'전남 여수',n:28,h:[150,190]},
+ {id:'s4',desc:'제주 조천체육관에서 열린 시즌 마지막 시리즈. 시상과 우승 순간을 중심으로 기록했습니다.',name:'SERIES 4',date:'2026.09.29 – 10.06',venue:'제주 조천체육관',n:36,h:[30,350]}
 ];
 var WORKS=[
  {id:'ilc',title:'2026 ILC 프로탁구리그',meta:'2026 · 사진 · 탁구',h:[200,235],kids:SERIES,
@@ -98,7 +98,7 @@ var cur=[];
 function gallery(id,sid){
   var w=WORKS.filter(function(x){return x.id===id})[0],k=w&&w.kids.filter(function(x){return x.id===sid})[0];if(!k)return home();
   cur=[];for(var i=0;i<k.n;i++){var r=[[3,2],[2,3],[3,2],[4,5],[3,2],[16,9]][i%6];cur.push({r:r,h:[k.h[0]+i*6,k.h[1]+i*4],t:k.name+' · '+(i+1)})}
-  app.innerHTML='<a class="back" href="#/'+w.id+'">‹ '+w.title+'</a><h1 class="t">'+w.title+' <span style="color:#6E6E73">'+k.name+'</span></h1><p class="meta">'+k.date+' · '+k.venue+' · 사진 '+k.n+'장</p>'
+  app.innerHTML='<a class="back" href="#/'+w.id+'">‹ '+w.title+'</a><h1 class="t">'+w.title+' <span style="color:#6E6E73">'+k.name+'</span></h1><p class="meta">'+k.date+' · '+k.venue+'</p><p class="desc">'+k.desc+'</p>'
   +'<div class="pills">'+w.kids.map(function(x){return '<a class="pill'+(x.id===sid?' on':'')+'" href="#/'+w.id+'/'+x.id+'">'+x.name+'</a>'}).join('')+'</div>'
   +'<div class="photos">'+cur.map(function(p,i){return '<div class="p" data-i="'+i+'"><div class="ph" style="background:'+G(p.h[0],p.h[1])+';aspect-ratio:'+p.r[0]+'/'+p.r[1]+'">'+(i+1)+'</div></div>'}).join('')+'</div>';
   [].forEach.call(app.querySelectorAll('.p'),function(e){e.onclick=function(){open_(+e.dataset.i)}})}
