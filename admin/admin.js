@@ -249,6 +249,14 @@ function openForm(k,data){
     function refresh(){conds.forEach(function(c){c[0].style.display=c[1](F)?'':'none'})}
     refresh();['change','input','click'].forEach(function(ev){box.addEventListener(ev,function(){setTimeout(refresh,0)})});
     $('#cancel').onclick=close;
+    if(k==='works'&&F.parent_id){
+      var bk=document.createElement('button');bk.type='button';bk.className='btn line';bk.textContent='‹ 프로젝트로';bk.style.marginRight='auto';
+      $('.foot').insertBefore(bk,$('#cancel'));
+      bk.onclick=function(){
+        if(JSON.stringify(F)!==JSON.stringify(F0)&&!confirm('저장하지 않은 내용이 사라집니다. 프로젝트 창으로 돌아갈까요?'))return;
+        rest('GET','works','select=*&id=eq.'+F.parent_id).then(function(r){if(r&&r[0])openForm('works',r[0]);else toast('프로젝트를 찾지 못했습니다.',true)}).catch(function(e){toast(e.message,true)});
+      };
+    }
     $('.ov').addEventListener('mousedown',function(e){if(e.target===this&&confirm('작성 중인 내용이 사라집니다. 닫을까요?'))close()});
     $('#save').onclick=function(){
       var btn=this;btn.disabled=true;btn.textContent='저장 중…';$('#ferr').textContent='';
