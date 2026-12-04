@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>BUFF UNIVERSE — Works (하위 갤러리 데모)</title>
+<style id="pl-all">@font-face{font-family:'Paperlogy';src:url(/assets/paperlogy-400.woff2) format('woff2');font-weight:400;font-display:block;unicode-range:U+0000-024F,U+2000-206F,U+20A0-20CF}@font-face{font-family:'Paperlogy';src:url(/assets/paperlogy-500.woff2) format('woff2');font-weight:500;font-display:block;unicode-range:U+0000-024F,U+2000-206F,U+20A0-20CF}@font-face{font-family:'Paperlogy';src:url(/assets/paperlogy-700.woff2) format('woff2');font-weight:700;font-display:block;unicode-range:U+0000-024F,U+2000-206F,U+20A0-20CF}@font-face{font-family:'SuitKo';src:url(/assets/suit/SUIT-Thin.woff2) format('woff2');font-weight:100;font-display:block}@font-face{font-family:'SuitKo';src:url(/assets/suit/SUIT-ExtraLight.woff2) format('woff2');font-weight:200;font-display:block}@font-face{font-family:'SuitKo';src:url(/assets/suit/SUIT-Light.woff2) format('woff2');font-weight:300;font-display:block}@font-face{font-family:'SuitKo';src:url(/assets/suit/SUIT-Regular.woff2) format('woff2'),url(/assets/68732d2c1892b6a9ec57d9dd4142c5a6.woff2) format('woff2');font-weight:400;font-display:block}@font-face{font-family:'SuitKo';src:url(/assets/suit/SUIT-Medium.woff2) format('woff2'),url(/assets/eb2e8ae66e3f3493094ce21b4dd93845.woff2) format('woff2');font-weight:500;font-display:block}@font-face{font-family:'SuitKo';src:url(/assets/suit/SUIT-SemiBold.woff2) format('woff2'),url(/assets/e8b5cd933e203d0f2bf3803089a3ad5d.woff2) format('woff2');font-weight:600;font-display:block}@font-face{font-family:'SuitKo';src:url(/assets/suit/SUIT-Bold.woff2) format('woff2'),url(/assets/a62b30b0b1071ca3641460274423ca85.woff2) format('woff2');font-weight:700;font-display:block}@font-face{font-family:'SuitKo';src:url(/assets/suit/SUIT-ExtraBold.woff2) format('woff2'),url(/assets/e86c3ec1a10c4de088901f0e5198d28d.woff2) format('woff2');font-weight:800;font-display:block}@font-face{font-family:'SuitKo';src:url(/assets/suit/SUIT-Heavy.woff2) format('woff2');font-weight:900;font-display:block}body,body *:not([style*=Jost]):not([style*=Jost] *){font-family:Paperlogy,SuitKo,Paperozi,sans-serif!important}</style>
+<style>
+body{margin:0;background:#fff;color:#1D1D1F;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1200px;margin:0 auto;padding:0 40px;box-sizing:border-box}
+.demo-note{background:#F5F5F7;color:#6E6E73;font-size:13px;text-align:center;padding:9px 16px;word-break:keep-all}
+.back{display:inline-block;margin:32px 0 0;font-size:15px;font-weight:500;color:#6E6E73}
+h1.t{font-size:clamp(28px,4vw,44px);font-weight:700;letter-spacing:-.02em;margin:18px 0 6px;word-break:keep-all}
+.meta{font-size:17px;color:#6E6E73;margin:0 0 28px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px 24px;margin:36px 0 80px}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1000px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:0 24px}}
+@media(max-width:620px){.grid{grid-template-columns:1fr}}
+.card{display:flex;flex-direction:column;gap:6px;text-align:center;cursor:pointer;min-width:0}
+.th{position:relative;overflow:hidden;border-radius:18px;aspect-ratio:16/9;margin-bottom:10px;background:#F5F5F7}
+.th .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.9);font-weight:700;font-size:22px;letter-spacing:.04em;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.card:hover .ph{transform:scale(1.04)}
+.card b{font-size:22px;font-weight:700;line-height:1.3;letter-spacing:-.01em;word-break:keep-all}
+.card span.m{font-size:16px;color:#6E6E73}
+.badge{position:absolute;left:12px;top:12px;z-index:2;background:rgba(0,0,0,.72);color:#fff;font-size:12px;font-weight:600;letter-spacing:.06em;padding:6px 11px;border-radius:999px;backdrop-filter:blur(6px)}
+.stack{position:relative}
+.stack::before,.stack::after{content:"";position:absolute;left:5%;right:5%;height:100%;border-radius:18px;background:#E5E5EA;z-index:0}
+.stack::before{top:-7px;left:9%;right:9%;background:#EFEFF2}
+.stack::after{top:-3.5px}
+.stack .th{position:relative;z-index:1;margin-bottom:10px}
+.sec-h{display:flex;align-items:baseline;gap:10px;margin:48px 0 0;font-size:24px;font-weight:700}
+.sec-h em{font-style:normal;color:#6E6E73;font-weight:500}
+.desc{max-width:760px;font-size:17px;line-height:1.7;color:#424245;word-break:keep-all;margin:0}
+.photos{columns:3;column-gap:16px;margin:32px 0 80px}
+@media(max-width:800px){.photos{columns:2}}
+.photos .p{break-inside:avoid;margin-bottom:16px;border-radius:14px;overflow:hidden;cursor:zoom-in;position:relative}
+.photos .p .ph{display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.85);font-weight:600;font-size:14px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin:28px 0 0}
+.pill{padding:9px 16px;border-radius:999px;border:1px solid #D2D2D7;font-size:14px;font-weight:600;cursor:pointer;background:#fff}
+.pill.on{background:#1D1D1F;color:#fff;border-color:#1D1D1F}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:100;display:none;align-items:center;justify-content:center;color:#fff}
+#lb.on{display:flex}
+#lb .box{width:min(90vw,1100px);aspect-ratio:var(--r,3/2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600}
+#lb button{position:absolute;background:none;border:0;color:#fff;font-size:34px;cursor:pointer;padding:16px}
+#lb .x{top:8px;right:12px}#lb .l{left:8px;top:50%}#lb .r{right:8px;top:50%}
+#lb .cap{position:absolute;bottom:18px;font-size:14px;color:#D2D2D7}
+</style>
+</head>
+<body>
+<header style="background: #000000; color: #FFFFFF; position: sticky; top: -1px; z-index: 60; box-shadow: 0 -3px 0 0 #000000">
+<div style="max-width: 1200px; margin: 0 auto; padding-left: 40px; padding-right: 40px; box-sizing: border-box; min-height: 52px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px">
+<a href="/" style="display: flex; align-items: center; min-height: 44px"><img src="/assets/de541288e60385660bcdb547a13a3d78.png" alt="BUFF" width="76" height="24" style="height: 24px; width: 76px; display: block; object-fit: contain"></a>
+<nav aria-label="주 메뉴" style="display: flex; flex-wrap: wrap; align-items: center; font-size: 14px; font-weight: 500; margin-left: auto; margin-right: -10px">
+<a href="#/" style="text-decoration: none; padding: 12px 10px; color: #FFFFFF">Works</a>
+<a href="Labs" style="text-decoration: none; padding: 12px 10px; color: #D2D2D7">Labs</a>
+<a href="News" style="text-decoration: none; padding: 12px 10px; color: #D2D2D7">News</a>
+<a href="Careers" style="text-decoration: none; padding: 12px 10px; color: #D2D2D7">Careers</a>
+<a href="About" style="text-decoration: none; padding: 12px 10px; color: #D2D2D7">About Us</a>
+<a href="/en/" class="lang" aria-label="English" style="text-decoration:none;border:0!important;padding:4px 2px 4px 6px!important;margin-left:2px!important;display:inline-flex!important;align-items:center!important;align-self:center!important;height:auto!important;min-height:0!important;color:#FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" aria-hidden="true" style="display:block"><circle cx="12" cy="12" r="9.5"/><path d="M2.5 12h19M12 2.5c2.8 2.7 4.2 5.9 4.2 9.5s-1.4 6.8-4.2 9.5c-2.8-2.7-4.2-5.9-4.2-9.5s1.4-6.8 4.2-9.5z"/></svg></a>
+</nav>
+</div>
+</header>
+<div class="demo-note">데모 화면입니다 · 이미지는 임시 색상 타일이며, 실제 사이트에서는 관리자에서 올린 사진이 표시됩니다</div>
+<main class="wrap" id="app"></main>
+<div id="lb"><button class="x" aria-label="닫기">✕</button><button class="l" aria-label="이전">‹</button><div class="box"></div><button class="r" aria-label="다음">›</button><div class="cap"></div></div>
+<script>
+var G=function(h1,h2){return 'linear-gradient(135deg,hsl('+h1+' 70% 38%),hsl('+h2+' 75% 22%))'};
+var SERIES=[
+ {id:'s1',name:'SERIES 1',date:'2026.03',venue:'강원 춘천',n:24,h:[210,240]},
+ {id:'s2',name:'SERIES 2',date:'2026.05',venue:'경북 안동',n:32,h:[8,330]},
+ {id:'s3',name:'SERIES 3',date:'2026.07',venue:'전남 여수',n:28,h:[150,190]},
+ {id:'s4',name:'SERIES 4',date:'2026.09.29 – 10.06',venue:'제주 조천체육관',n:36,h:[30,350]}
+];
+var WORKS=[
+ {id:'ilc',title:'2026 ILC 프로탁구리그',meta:'2026 · 사진 · 탁구',h:[200,235],kids:SERIES,
+  desc:'한 시즌 동안 4개 시리즈로 치러진 한국프로탁구리그의 공식 사진을 BUFF가 기록했습니다. 시리즈마다 다른 도시, 다른 코트, 다른 이야기를 시리즈별 갤러리로 나누어 담았습니다.'},
+ {id:'seoul',title:'2026 라크로스 서울 오픈',meta:'2026 · 브랜딩 · 사진 · 라크로스',h:[140,170]},
+ {id:'pocari',title:'포카리스웨트 풋살 히어로즈',meta:'2026 · 사진 · 풋살',h:[190,215]},
+ {id:'okinawa',title:'2026 라크로스 오키나와 오픈',meta:'2026 · 사진 · 영상 · 라크로스',h:[20,45]},
+ {id:'kba',title:'2026 KBA 디비전리그',meta:'2026 · 사진 · 농구',h:[260,290]},
+ {id:'wlc',title:'2025 World Lacrosse Men\'s U20 Championship',meta:'2025 · 브랜딩 · 사진 · 영상 · 라크로스',h:[330,10]}
+];
+var app=document.getElementById('app');
+function ph(h,label,extra){return '<div class="ph" style="background:'+G(h[0],h[1])+';'+(extra||'')+'">'+(label||'')+'</div>'}
+function workCard(w){
+  var kids=w.kids;
+  return '<a class="card" href="#/'+w.id+'"><div class="'+(kids?'stack':'')+'"><div class="th">'+(kids?'<span class="badge">GALLERY '+kids.length+'</span>':'')+ph(w.h,'')+'</div></div><b>'+w.title+'</b><span class="m">'+w.meta+'</span></a>'}
+function home(){
+  app.innerHTML='<div style="padding:56px 0 0"><h1 class="t" style="margin-top:0">Works</h1><p class="meta" style="margin-bottom:0">우리가 만든 장면들</p></div><div class="grid">'+WORKS.map(workCard).join('')+'</div>'}
+function work(id){
+  var w=WORKS.filter(function(x){return x.id===id})[0];if(!w||!w.kids)return home();
+  app.innerHTML='<a class="back" href="#/">‹ Works</a><h1 class="t">'+w.title+'</h1><p class="meta">'+w.meta+' · 클라이언트 한국프로탁구연맹(KTTP)</p><p class="desc">'+w.desc+'</p>'
+  +'<div class="sec-h">갤러리 <em>'+w.kids.length+'</em></div><div class="grid g4" style="margin-top:20px">'
+  +w.kids.map(function(k){return '<a class="card" href="#/'+w.id+'/'+k.id+'"><div class="th">'+ph(k.h,k.name)+'</div><b>'+k.name+'</b><span class="m">'+k.date+' · '+k.venue+'</span></a>'}).join('')+'</div>'}
+var cur=[];
+function gallery(id,sid){
+  var w=WORKS.filter(function(x){return x.id===id})[0],k=w&&w.kids.filter(function(x){return x.id===sid})[0];if(!k)return home();
+  cur=[];for(var i=0;i<k.n;i++){var r=[[3,2],[2,3],[3,2],[4,5],[3,2],[16,9]][i%6];cur.push({r:r,h:[k.h[0]+i*6,k.h[1]+i*4],t:k.name+' · '+(i+1)})}
+  app.innerHTML='<a class="back" href="#/'+w.id+'">‹ '+w.title+'</a><h1 class="t">'+w.title+' <span style="color:#6E6E73">'+k.name+'</span></h1><p class="meta">'+k.date+' · '+k.venue+' · 사진 '+k.n+'장</p>'
+  +'<div class="pills">'+w.kids.map(function(x){return '<a class="pill'+(x.id===sid?' on':'')+'" href="#/'+w.id+'/'+x.id+'">'+x.name+'</a>'}).join('')+'</div>'
+  +'<div class="photos">'+cur.map(function(p,i){return '<div class="p" data-i="'+i+'"><div class="ph" style="background:'+G(p.h[0],p.h[1])+';aspect-ratio:'+p.r[0]+'/'+p.r[1]+'">'+(i+1)+'</div></div>'}).join('')+'</div>';
+  [].forEach.call(app.querySelectorAll('.p'),function(e){e.onclick=function(){open_(+e.dataset.i)}})}
+var lb=document.getElementById('lb'),bx=lb.querySelector('.box'),cp=lb.querySelector('.cap'),ci=0;
+function open_(i){ci=(i+cur.length)%cur.length;var p=cur[ci];bx.style.setProperty('--r',p.r[0]+'/'+p.r[1]);bx.style.background=G(p.h[0],p.h[1]);bx.style.maxHeight='82vh';bx.textContent=p.t;cp.textContent=(ci+1)+' / '+cur.length;lb.classList.add('on')}
+lb.querySelector('.x').onclick=function(){lb.classList.remove('on')};
+lb.querySelector('.l').onclick=function(){open_(ci-1)};lb.querySelector('.r').onclick=function(){open_(ci+1)};
+lb.onclick=function(e){if(e.target===lb)lb.classList.remove('on')};
+document.addEventListener('keydown',function(e){if(!lb.classList.contains('on'))return;if(e.key==='Escape')lb.classList.remove('on');if(e.key==='ArrowLeft')open_(ci-1);if(e.key==='ArrowRight')open_(ci+1)});
+function route(){var p=location.hash.replace(/^#\/?/,'').split('/');window.scrollTo(0,0);lb.classList.remove('on');
+  if(p[1])gallery(p[0],p[1]);else if(p[0])work(p[0]);else home()}
+window.addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>
