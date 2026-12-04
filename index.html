@@ -36,7 +36,7 @@ a{color:inherit}a:hover{opacity:.75}
 .glow-btn.sec:hover{box-shadow:none;animation:glow-orbit-h 4s linear infinite}
 .glow-btn.sec:hover::before{opacity:1}
 .glow-btn.sec:hover .in{background:#0A0A0A;color:#FFFFFF}
-.marquee-track{animation:client-roll 32s linear infinite}.cl-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.cl-grid .client-item{border-radius:14px!important}@media(max-width:900px){.cl-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:700px){.cl-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cl-grid .client-item{border-radius:12px!important}}.marquee:hover .marquee-track{animation-play-state:paused}@keyframes client-roll{from{transform:translateX(0)}to{transform:translateX(calc(-50% - 8px))}}@media (prefers-reduced-motion: reduce){.marquee-track{animation:none}}
+.marquee-track{animation:client-roll 32s linear infinite}.cl-grid{display:grid;grid-template-columns:repeat(var(--cc,5),minmax(0,1fr));gap:14px}.cl-grid .client-item{border-radius:14px!important}@media(max-width:900px){.cl-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:700px){.cl-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cl-grid .client-item{border-radius:12px!important}}.marquee:hover .marquee-track{animation-play-state:paused}@keyframes client-roll{from{transform:translateX(0)}to{transform:translateX(calc(-50% - 8px))}}@media (prefers-reduced-motion: reduce){.marquee-track{animation:none}}
 .nav-works{position:relative;display:flex;align-items:center}
 .nav-works .wt{text-decoration:none;padding:12px 10px;color:#D2D2D7;position:relative}
 .nav-works .wt::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:2px;background:#FFFFFF;transform:scaleX(0);transition:transform .25s ease}
@@ -205,6 +205,6 @@ return { people, cur: window.buffLinks(P[sel]) };
 }
 (window.__teamReady||Promise.resolve()).then(function(){dcMount(Component)});
 </script>
-<script src="site.js?v=m1204a-inquiry-2" defer></script>
+<script src="site.js?v=m1204b-inquiry-2" defer></script>
 </body>
 </html>
