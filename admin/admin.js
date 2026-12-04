@@ -237,7 +237,7 @@ function openForm(k,data){
     var works=ex[0]||[],team=ex[1]||[];
     var h='<div class="ov"><div class="panel"><h3>'+(k==='works'&&F.parent_id?'갤러리'+(isNew?' 추가':' 편집')+(function(){var p=works.filter(function(x){return x.id===F.parent_id})[0];return p?' <span style="font-weight:500;color:#6E6E73">· '+esc(p.title)+'</span>':''})():esc(d.title)+(isNew?' 추가':' 수정'))+'</h3><div id="fe"></div><div class="err" id="ferr"></div><div class="foot"><button class="btn line" id="cancel">취소</button><button class="btn" id="save">저장</button></div></div></div>';
     $('#modal').innerHTML=h;
-    var F0=JSON.parse(JSON.stringify(F));
+    var F0=JSON.parse(JSON.stringify(F)),F1='';
     var box=$('#fe');
     if(!document.getElementById('fg-css')){var gs=document.createElement('style');gs.id='fg-css';gs.textContent='.fg-h{margin:26px 0 12px;padding-top:18px;border-top:1px solid #E5E5EA;font-size:15px;font-weight:700;color:#1D1D1F}#fe>.fg-h:first-child{margin-top:4px;padding-top:0;border-top:0}.panel.wide{max-width:1180px}.fcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;align-items:stretch}.fcol>.fg-h:first-child{margin-top:4px;padding-top:0;border-top:0}.fcol:first-child{padding-right:40px}.fcol:last-child{padding-left:40px;border-left:1px solid #E5E5EA}@media(max-width:960px){.fcols{grid-template-columns:1fr}.fcol:first-child{padding-right:0}.fcol:last-child{padding-left:0;border-left:0}.fcol:last-child>.fg-h:first-child{margin-top:26px;padding-top:18px;border-top:1px solid #E5E5EA}}details.fg{margin:22px 0 0;border:1px solid #E5E5EA;border-radius:12px;padding:0 16px;background:#FAFAFA}details.fg>summary{cursor:pointer;padding:14px 0;font-size:14px;font-weight:600;color:#6E6E73;list-style:none}details.fg>summary::-webkit-details-marker{display:none}details.fg>summary:before{content:"▸ ";color:#86868B}details.fg[open]>summary:before{content:"▾ "}details.fg[open]{padding-bottom:12px}';document.head.appendChild(gs)}
     var cur=box,conds=[],cols=null;
@@ -247,9 +247,9 @@ function openForm(k,data){
       var el=field(f,F,{works:works,team:team});cur.appendChild(el);if(f[3]&&f[3].when)conds.push([el,f[3].when]);
     });
     function refresh(){conds.forEach(function(c){c[0].style.display=c[1](F)?'':'none'})}
-    var F1=JSON.stringify(F);window.__formDirty=function(){return JSON.stringify(F)!==F1};
+    F1=JSON.stringify(F);window.__formDirty=function(){return JSON.stringify(F)!==F1};
     refresh();['change','input','click'].forEach(function(ev){box.addEventListener(ev,function(){setTimeout(refresh,0)})});
-    $('#cancel').onclick=close;
+    $('#cancel').onclick=function(){if(k==='works')drawList(k);close()};
     if(k==='works'&&F.parent_id){
       var bk=document.createElement('button');bk.type='button';bk.className='btn line';bk.textContent='‹ 프로젝트로';bk.style.marginRight='auto';
       $('.foot').insertBefore(bk,$('#cancel'));
@@ -259,19 +259,40 @@ function openForm(k,data){
       };
     }
     $('.ov').addEventListener('mousedown',function(e){if(e.target===this&&confirm('작성 중인 내용이 사라집니다. 닫을까요?'))close()});
-    $('#save').onclick=function(){
-      var btn=this;btn.disabled=true;btn.textContent='저장 중…';$('#ferr').textContent='';
+    /* 저장만 하고 창은 그대로 둠. 바뀐 내용이 없으면 null, 저장했으면 true */
+    function persist(){
       var body={};d.fields.forEach(function(f){if(f[0].charAt(0)==='_')return;body[f[0]]=F[f[0]]===undefined?null:F[f[0]]});
       ['published_at','work_id','url','thumbnail_url'].forEach(function(n){if(body[n]==='')body[n]=null});
       if('thumb_zoom' in body){body.thumb_x=F.thumb_x==null?50:F.thumb_x;body.thumb_y=F.thumb_y==null?50:F.thumb_y}
       if(k==='works'){var cs0=(body.categories&&body.categories.length)?body.categories:[F.category||'photo'];body.categories=cs0;body.category=cs0[0]}
       if(k==='works'&&'parent_id' in body){if(!body.parent_id)body.parent_id=null;body.series_order=body.parent_id?(F.series_order||0):0;body.series_name=body.parent_id?((F.series_name||'').trim()||null):null}
       if(k==='works'){if(!body.template)body.template='1';if(!Array.isArray(body.sections))body.sections=[];if(!Array.isArray(body.metrics))body.metrics=[]}
+      if(k==='works'){
+        if(body.description==null&&(isNew||'description' in body))body.description='';
+        ['images','members','tags','sports'].forEach(function(n){if(n in body&&!Array.isArray(body[n]))body[n]=[]});
+        ['videos','press'].forEach(function(n){if(n in body&&!Array.isArray(body[n]))body[n]=[]});
+        if(!String(body.title==null?'':body.title).trim()){
+          var pt=F.parent_id?((works.filter(function(x){return x.id===F.parent_id})[0]||{}).title||''):'',sn=(F.series_name||'').trim();
+          if(F.parent_id&&(pt||sn))body.title=(pt+' '+sn).trim();
+          else return Promise.reject(new Error('프로젝트명을 입력해 주세요.'));
+        }
+      }
       if(body.videos)body.videos=body.videos.filter(function(v){return v.url&&v.url.trim()});
       if('slug' in body){var sg=function(x){return String(x||'').toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60).replace(/-+$/,'')};var sv=sg(body.slug)||sg(body.title_en||((body.title_line1_en||'')+' '+(body.title_line2_en||'')));body.slug=sv||null}
-      if(!isNew){var ch={};Object.keys(body).forEach(function(n){var o=F0[n]===undefined?null:F0[n];if(JSON.stringify(body[n])!==JSON.stringify(o))ch[n]=body[n]});body=ch;if(!Object.keys(body).length){close();toast('바뀐 내용이 없어 저장하지 않았습니다.');return}}
-      var req=isNew?rest('POST',k,'',body,{Prefer:'return=minimal'}):rest('PATCH',k,'id=eq.'+F.id,body,{Prefer:'return=minimal'});
-      req.then(function(){var pid=k==='works'&&F.parent_id;toast('저장했습니다. 사이트에 바로 반영됩니다.');drawList(k);if(pid)rest('GET','works','select=*&id=eq.'+pid).then(function(r){if(r&&r[0])openForm('works',r[0]);else close()}).catch(close);else close()}).catch(function(e){$('#ferr').textContent=/slug/.test(e.message)?'페이지 주소가 다른 항목과 겹치거나 형식이 맞지 않습니다. 영문 소문자·숫자·하이픈(-)만 써 주세요.':e.message;btn.disabled=false;btn.textContent='저장'});
+      if(!isNew){var ch={};Object.keys(body).forEach(function(n){var o=F0[n]===undefined?null:F0[n];if(JSON.stringify(body[n])!==JSON.stringify(o))ch[n]=body[n]});body=ch;if(!Object.keys(body).length)return Promise.resolve(null)}
+      var req=isNew?rest('POST',k,'',body,{Prefer:'return=representation'}):rest('PATCH',k,'id=eq.'+F.id,body,{Prefer:'return=minimal'});
+      return req.then(function(r){if(isNew&&r&&r[0]){F.id=r[0].id;isNew=false}F0=JSON.parse(JSON.stringify(F));F1=JSON.stringify(F);return true});
+    }
+    window.__formSave=persist;
+    $('#save').onclick=function(){
+      var btn=this;btn.disabled=true;btn.textContent='저장 중…';$('#ferr').textContent='';
+      var p;try{p=persist()}catch(e){p=Promise.reject(e)}
+      p.then(function(saved){
+        if(!saved&&!(k==='works'&&F.parent_id)){close();toast('바뀐 내용이 없어 저장하지 않았습니다.');return}
+        if(!saved){rest('GET','works','select=*&id=eq.'+F.parent_id).then(function(r){if(r&&r[0])openForm('works',r[0]);else close()}).catch(close);return}
+        var pid=k==='works'&&F.parent_id;toast('저장했습니다. 사이트에 바로 반영됩니다.');drawList(k);
+        if(pid)rest('GET','works','select=*&id=eq.'+pid).then(function(r){if(r&&r[0])openForm('works',r[0]);else close()}).catch(close);else close();
+      }).catch(function(e){$('#ferr').textContent=/slug/.test(e.message)?'페이지 주소가 다른 항목과 겹치거나 형식이 맞지 않습니다. 영문 소문자·숫자·하이픈(-)만 써 주세요.':e.message;btn.disabled=false;btn.textContent='저장'});
     };
   });
 }
@@ -324,9 +345,9 @@ function field(f,F,ctx){
       if(F.id){
         list.innerHTML='<div style="font-size:13px;color:#6E6E73">불러오는 중…</div>';
         var kth=function(x){var u=x.thumbnail_url||(x.images||[])[0]||'';if(!u){var v=(x.videos||[]).filter(function(v){return v&&(v.poster||ytId(v.url))})[0];if(v)u=v.poster||'https://i.ytimg.com/vi/'+ytId(v.url)+'/mqdefault.jpg'}if(!u)return '';u=srcUrl(u);return /^https?:.*\.(jpe?g|png|webp)(\?|$)/i.test(u)&&!/ytimg/.test(u)?'https://wsrv.nl/?url='+encodeURIComponent(u)+'&w=480&output=webp&q=75':u};
+        var autoSave=function(){var p;try{p=window.__formSave?window.__formSave():Promise.resolve(null)}catch(e){p=Promise.reject(e)}return p.then(function(sv){if(sv)toast('프로젝트를 자동 저장했습니다.')})};
         var openKid=function(id){
-          if(window.__formDirty&&window.__formDirty()&&!confirm('이 프로젝트 창에서 저장하지 않은 내용이 있습니다. 저장하지 않고 갤러리 편집으로 넘어갈까요?'))return;
-          rest('GET','works','select=*&id=eq.'+id).then(function(r){if(r&&r[0])openForm('works',r[0])}).catch(function(e){toast(e.message,true)})};
+          autoSave().then(function(){return rest('GET','works','select=*&id=eq.'+id)}).then(function(r){if(r&&r[0])openForm('works',r[0])}).catch(function(e){toast('프로젝트 저장 실패: '+e.message,true)})};
         var drawKids=function(){
           list.innerHTML=kids.length?'<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px">'+kids.map(function(x,i){var t=kth(x),n=(x.images||[]).length;
             return '<div style="border:1px solid #E5E5EA;border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column">'
@@ -350,12 +371,15 @@ function field(f,F,ctx){
         rest('GET','works','select=id,title,series_name,series_order,published,thumbnail_url,thumb_x,thumb_y,images,videos&parent_id=eq.'+F.id+'&order=series_order.asc,created_at.asc').then(function(r){kids=r||[];drawKids()}).catch(function(e){list.textContent='갤러리를 불러오지 못했습니다: '+e.message});
       }
       add.onclick=function(){
-        if(!F.id){alert('먼저 이 프로젝트를 저장한 뒤 갤러리를 만들 수 있습니다.');return}
-        if(window.__formDirty&&window.__formDirty()&&!confirm('이 프로젝트 창에서 저장하지 않은 내용이 있습니다. 저장하지 않고 새 갤러리 작성으로 넘어갈까요?'))return;
-        var max=kids.reduce(function(m,x){return Math.max(m,x.series_order||0)},0);
-        var d=T.works.blank();
-        Object.assign(d,{parent_id:F.id,series_order:max+1,series_name:'',categories:(F.categories||[]).slice(),category:F.category,field:F.field,culture_type:F.culture_type||null,sports:(F.sports||[]).slice(),client:F.client||'',client_en:F.client_en||''});
-        openForm('works',d);
+        var p;try{p=window.__formSave?window.__formSave():Promise.resolve(null)}catch(e){p=Promise.reject(e)}
+        p.then(function(sv){
+          if(sv)toast('프로젝트를 자동 저장했습니다.');
+          if(!F.id){toast('먼저 프로젝트명을 입력해 주세요.',true);return}
+          var max=kids.reduce(function(m,x){return Math.max(m,x.series_order||0)},0);
+          var d=T.works.blank();
+          Object.assign(d,{parent_id:F.id,series_order:max+1,series_name:'',work_year:F.work_year||'',categories:(F.categories||[]).slice(),category:F.category,field:F.field,culture_type:F.culture_type||null,sports:(F.sports||[]).slice(),client:F.client||'',client_en:F.client_en||''});
+          openForm('works',d);
+        }).catch(function(e){toast(e.message,true)});
       };
       var mv=document.createElement('details');mv.style.marginTop='12px';mv.innerHTML='<summary style="cursor:pointer;font-size:13px;color:#6E6E73">이 작품을 다른 대회의 하위 갤러리로 넣기</summary>';
       var mb=document.createElement('div');mb.style.marginTop='8px';mv.appendChild(mb);parentPicker(mb);sw.appendChild(mv);
