@@ -181,35 +181,60 @@ function go(k,fromHash){
   });
 }
 
+function wnav(id){lastSub=id||'';var h='#works'+(id?'/'+encodeURIComponent(id):'');try{history.pushState(null,'',h)}catch(e){location.hash=h.slice(1)}return drawList('works')}
 function drawList(k){
   var d=T[k];
   return rest('GET',k,'select=*&order='+d.order).then(function(rows){
     if(cur!==k)return;
-    cache[k]=rows;
-    var h='<div class="bar"><h2>'+esc(d.title)+'</h2><button class="btn" id="add">+ 새로 추가</button></div><p class="hint">'+esc(d.hint)+'</p>';
-    if(!rows.length)h+='<div class="empty">아직 항목이 없습니다.</div>';
+    cache[k]=rows;var fold=null,kidsOf={};
+    if(k==='works'){rows.forEach(function(r){if(r.parent_id)(kidsOf[r.parent_id]=kidsOf[r.parent_id]||[]).push(r)});var fid=hashParts()[1];fold=fid?rows.filter(function(r){return r.id===fid&&!r.parent_id})[0]||null:null;
+      if(fold)rows=(kidsOf[fold.id]||[]).slice().sort(function(a,b){return (a.series_order||0)-(b.series_order||0)});else rows=rows.filter(function(r){return !r.parent_id})}
+    var h=fold?'<div class="bar"><h2><a href="#works" id="crumb" title="작업물 목록으로 (여기에 카드를 끌어놓으면 폴더 밖으로 나옵니다)" style="color:#6E6E73;text-decoration:none">작업물</a> <span style="color:#8E8E93">›</span> \ud83d\udcc1 '+esc(fold.title)+'</h2><div style="display:flex;gap:8px"><button class="btn line" id="fedit">프로젝트 정보 수정</button><button class="btn" id="add">+ 갤러리 추가</button></div></div><p class="hint">이 프로젝트 폴더 안의 갤러리입니다. 카드를 끌어서 순서를 바꾸고, 위쪽 “작업물”로 끌어놓으면 폴더 밖으로 나옵니다. 사진·설명은 갤러리 카드의 “수정”에서 입력하세요.</p>'
+      :'<div class="bar"><h2>'+esc(d.title)+'</h2><button class="btn" id="add">+ 새로 추가</button></div><p class="hint">'+esc(d.hint)+(k==='works'?' 프로젝트 안에 갤러리를 묶으려면 카드의 “\ud83d\udcc1 갤러리” 버튼으로 폴더를 열거나, 카드를 다른 카드의 “\ud83d\udcc1 갤러리” 버튼 위로 끌어다 놓으세요.':'')+'</p>';
+    if(!rows.length)h+='<div class="empty">'+(fold?'아직 갤러리가 없습니다. 오른쪽 위 “+ 갤러리 추가”로 만들어 보세요.':'아직 항목이 없습니다.')+'</div>';
     var grid=(k==='works'||k==='clients'),cn=rows.length,cc=cn%5===0?5:cn%4===0?4:((4-cn%4)%4<(5-cn%5)%5?4:5);if(grid&&rows.length)h+=(k==='clients'?'<style>.cgrid{grid-template-columns:repeat(var(--cc,5),minmax(0,1fr));gap:12px}.cgrid .row{padding:10px}.cgrid .row img{aspect-ratio:16/10;object-fit:contain!important;padding:12% 14%!important;box-sizing:border-box;background:#fff!important;border:1px solid #eee!important}.cgrid .grip{top:14px;left:14px;height:24px;padding:0 8px;font-size:13px}.cgrid .chip{top:14px;right:14px;font-size:11px}.cgrid .row .t{margin:8px 2px;text-align:center}.cgrid .row .t b{font-size:14px}.cgrid .row .t span{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cgrid .acts{gap:6px}.cgrid .acts .btn{padding-left:0;padding-right:0}@media(max-width:1100px){.cgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}@media(max-width:800px){.cgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:520px){.cgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}</style>':'')+'<div class="rgrid'+(k==='clients'?' cgrid" style="--cc:'+cc+(cc===4?';max-width:900px':''):'')+'">';
     rows.forEach(function(r,i){
-      var v=d.list(r),pub=('published' in r)?r.published:r.is_open;
+      var v=d.list(r),pub=('published' in r)?r.published:r.is_open;if(fold&&r.series_name)v.title=r.series_name;var nk=(kidsOf[r.id]||[]).length;
       h+='<div class="row" draggable="true" data-i="'+i+'"><span class="grip" title="드래그해서 순서 변경">⠿'+(grid?'<em>'+(i+1)+'</em>':'')+'</span>'+(v.img?'<img src="'+esc(srcUrl(v.img))+'" alt="" style="'+(v.contain?'object-fit:contain;padding:6px;background:#fff;border:1px solid #eee;':'')+(v.round?'width:54px;border-radius:50%;':'')+'">':'<div class="ph"></div>')
-      +'<div class="t"><b>'+esc(v.title)+'</b><span>'+esc(v.sub||'')+'</span></div>'
+      +'<div class="t"><b>'+(nk?'\ud83d\udcc1 ':'')+esc(v.title)+'</b><span>'+esc(v.sub||'')+'</span></div>'
       +'<span class="chip '+(pub?'on':'')+'">'+(pub?(k==='career_positions'?'모집 중':'공개'):(k==='career_positions'?'마감':'비공개'))+'</span>'
-      +'<div class="acts"><button class="btn line sm" data-a="edit" data-i="'+i+'">수정</button><button class="btn danger sm" data-a="del" data-i="'+i+'">삭제</button></div></div>';
+      +'<div class="acts">'+(k==='works'?(fold?'<button class="btn line sm" data-a="out" data-i="'+i+'">폴더 밖으로</button>':'<button class="btn line sm" data-a="open" data-i="'+i+'">\ud83d\udcc1 갤러리'+(nk?' '+nk:'')+'</button>'):'')+'<button class="btn line sm" data-a="edit" data-i="'+i+'">수정</button><button class="btn danger sm" data-a="del" data-i="'+i+'">삭제</button></div></div>';
     });
     if(grid&&rows.length)h+='</div>';
     $('#main').innerHTML=h;
-    $('#add').onclick=function(){openForm(k,d.blank())};
-    dragList($('#main'),rows,k);
+    $('#add').onclick=function(){
+      if(!fold){openForm(k,d.blank());return}
+      var nm=prompt('새 갤러리 이름을 입력하세요 (예: 1주차 · 예선 · 결승)');if(nm===null)return;nm=nm.trim();
+      var max=rows.reduce(function(m,x){return Math.max(m,x.series_order||0)},0),b=T.works.blank();
+      Object.assign(b,{parent_id:fold.id,series_order:max+1,series_name:nm,title:nm?fold.title+' · '+nm:fold.title,categories:(fold.categories||[]).slice(),category:fold.category,field:fold.field,culture_type:fold.culture_type||null,sports:(fold.sports||[]).slice(),client:fold.client||'',client_en:fold.client_en||''});
+      openForm('works',b)};
+    dragList($('#main'),rows,k,fold?'series_order':'sort_order');
+    var outOf=function(s){return rest('PATCH','works','id=eq.'+s.id,{parent_id:null,series_order:0},{Prefer:'return=minimal'}).then(function(){toast('폴더 밖으로 뺐습니다. 작업물 목록에 다시 나옵니다.');drawList('works')}).catch(function(e){toast(e.message,1)})};
+    if(fold){var cr=$('#crumb');cr.onclick=function(e){e.preventDefault();wnav('')};
+      cr.ondragover=function(e){e.preventDefault();cr.style.outline='2px solid #0071E3'};cr.ondragleave=function(){cr.style.outline=''};
+      cr.ondrop=function(e){e.preventDefault();cr.style.outline='';var s=rows[+e.dataTransfer.getData('text/plain')];if(s)outOf(s)};
+      $('#fedit').onclick=function(){openForm('works',JSON.parse(JSON.stringify(fold)))}}
+    [].forEach.call($('#main').querySelectorAll('[data-a=open]'),function(b){
+      b.ondragover=function(e){e.preventDefault();e.stopPropagation();b.style.outline='2px solid #0071E3'};b.ondragleave=function(){b.style.outline=''};
+      b.ondrop=function(e){e.preventDefault();e.stopPropagation();b.style.outline='';
+        var s=rows[+e.dataTransfer.getData('text/plain')],t=rows[+b.getAttribute('data-i')];if(!s||!t||s.id===t.id)return;
+        if((kidsOf[s.id]||[]).length){alert('갤러리가 들어 있는 폴더는 다른 폴더 안에 넣을 수 없습니다.');return}
+        if(!confirm('“'+s.title+'”을(를) “'+t.title+'” 폴더 안의 갤러리로 넣을까요?\n(작업물 목록에서는 사라지고 폴더 안에 보입니다.)'))return;
+        var max=(kidsOf[t.id]||[]).reduce(function(m,x){return Math.max(m,x.series_order||0)},0);
+        rest('PATCH','works','id=eq.'+s.id,{parent_id:t.id,series_order:max+1},{Prefer:'return=minimal'}).then(function(){toast('폴더 안으로 옮겼습니다.');drawList('works')}).catch(function(err){toast(err.message,1)})}});
     [].forEach.call($('#main').querySelectorAll('[data-a]'),function(b){b.onclick=function(){
       var i=+b.getAttribute('data-i'),a=b.getAttribute('data-a'),r=rows[i];
+      if(a==='open'){wnav(r.id);return}
+      if(a==='out'){outOf(r);return}
+      if(a==='del'&&(kidsOf[r.id]||[]).length){alert('이 프로젝트 폴더 안에 갤러리가 '+kidsOf[r.id].length+'개 있습니다. 갤러리를 먼저 삭제하거나 “폴더 밖으로” 빼낸 뒤 삭제해 주세요.');return}
       if(a==='edit')openForm(k,JSON.parse(JSON.stringify(r)));
       else if(a==='del'){if(confirm('“'+d.list(r).title+'” 항목을 삭제할까요?\n삭제하면 되돌릴 수 없습니다.'))rest('DELETE',k,'id=eq.'+r.id).then(function(){toast('삭제했습니다.');drawList(k)}).catch(function(e){toast(e.message,1)})}
       else move(k,rows,i,a==='up'?-1:1);
     }});
   });
 }
-function dragList(root,rows,k){
-  var from=null;
+function dragList(root,rows,k,fld){
+  fld=fld||'sort_order';var from=null;
   [].forEach.call(root.querySelectorAll('.row[draggable]'),function(el){
     el.ondragstart=function(e){from=+el.getAttribute('data-i');el.classList.add('dragging');e.dataTransfer.effectAllowed='move';try{e.dataTransfer.setData('text/plain',String(from))}catch(x){}};
     el.ondragend=function(){el.classList.remove('dragging');[].forEach.call(root.querySelectorAll('.over'),function(o){o.classList.remove('over')})};
@@ -217,7 +242,7 @@ function dragList(root,rows,k){
     el.ondragleave=function(){el.classList.remove('over')};
     el.ondrop=function(e){e.preventDefault();var to=+el.getAttribute('data-i');if(from===null||from===to){from=null;return}
       var arr=rows.slice(),m=arr.splice(from,1)[0];arr.splice(to,0,m);from=null;
-      var jobs=[];arr.forEach(function(r,n){if(r.sort_order!==n+1)jobs.push(rest('PATCH',k,'id=eq.'+r.id,{sort_order:n+1}))});
+      var jobs=[];arr.forEach(function(r,n){if(r[fld]!==n+1){var pb={};pb[fld]=n+1;jobs.push(rest('PATCH',k,'id=eq.'+r.id,pb))}});
       Promise.all(jobs).then(function(){toast('순서를 바꿨습니다.');drawList(k)}).catch(function(err){toast(err.message,1)})};
   });
 }
@@ -316,36 +341,9 @@ function field(f,F,ctx){
       sw.appendChild(note('이 작품은 아래 대회의 하위 갤러리입니다. 대회 페이지에 갤러리 카드로 나오고, Works 목록에서는 숨겨집니다. 오른쪽 칸은 순서(작은 수가 먼저), 아래 칸은 카드에 보일 갤러리 이름입니다.'));
       var pb=document.createElement('div');pb.style.marginTop='8px';sw.appendChild(pb);parentPicker(pb);
     }else{
-      var list=document.createElement('div');sw.appendChild(list);
-      var add=document.createElement('button');add.type='button';add.className='btn line sm';add.textContent='+ 갤러리 생성하기';add.style.marginTop='10px';sw.appendChild(add);
-      sw.appendChild(note('한 대회 안에 사진 묶음이 여러 개일 때(예: SERIES 1~4, 예선·결승) 사용합니다. 갤러리는 Works 목록에는 안 보이고, 이 대회 페이지에 카드로 나옵니다. 갤러리마다 설명·사진·영상을 따로 입력할 수 있습니다.'));
-      var kids=[];
-      if(F.id){
-        list.innerHTML='<div style="font-size:13px;color:#6E6E73">불러오는 중…</div>';
-        var drawKids=function(){
-          list.innerHTML=kids.length?kids.map(function(x,i){return '<div style="display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px solid #F0F0F2"><span style="width:22px;color:#8E8E93;font-size:13px;text-align:center">'+(i+1)+'</span><input type="text" value="'+esc(x.series_name||'')+'" placeholder="'+esc(x.title)+'" data-nm="'+x.id+'" style="flex:1;min-width:0">'+(x.published?'':'<span style="font-size:12px;color:#8E8E93">비공개</span>')+'<button type="button" class="btn line sm" data-up="'+i+'"'+(i?'':' disabled')+'>↑</button><button type="button" class="btn line sm" data-dn="'+i+'"'+(i<kids.length-1?'':' disabled')+'>↓</button><button type="button" class="btn line sm" data-kid="'+x.id+'">내용 수정</button></div>'}).join('')+'<div style="font-size:12px;color:#6E6E73;margin-top:8px">이름을 고치거나 ↑↓로 순서를 바꾸면 바로 저장됩니다. 사진·설명은 "내용 수정"에서 입력합니다.</div>':'<div style="font-size:13px;color:#6E6E73">아직 갤러리가 없습니다. 아래 "+ 갤러리 생성하기"로 만들어 보세요.</div>';
-          [].forEach.call(list.querySelectorAll('[data-nm]'),function(el){el.onchange=function(){var id=el.getAttribute('data-nm'),v=el.value.trim();rest('PATCH','works','id=eq.'+id,{series_name:v||null},{Prefer:'return=minimal'}).then(function(){kids.forEach(function(x){if(x.id===id)x.series_name=v||null});toast('갤러리 이름을 저장했습니다.')}).catch(function(e){toast(e.message,true)})}});
-          var move=function(i,d){var j=i+d;if(j<0||j>=kids.length)return;var t=kids[i];kids[i]=kids[j];kids[j]=t;
-            Promise.all(kids.map(function(x,n){x.series_order=n+1;return rest('PATCH','works','id=eq.'+x.id,{series_order:n+1},{Prefer:'return=minimal'})})).then(function(){toast('순서를 저장했습니다.')}).catch(function(e){toast(e.message,true)});drawKids()};
-          [].forEach.call(list.querySelectorAll('[data-up]'),function(b){b.onclick=function(){move(+b.getAttribute('data-up'),-1)}});
-          [].forEach.call(list.querySelectorAll('[data-dn]'),function(b){b.onclick=function(){move(+b.getAttribute('data-dn'),1)}});
-          [].forEach.call(list.querySelectorAll('[data-kid]'),function(b){b.onclick=function(){
-            if(!confirm('이 대회 편집 창을 닫고 갤러리 편집 창을 엽니다. 이 창에서 저장하지 않은 내용은 사라집니다. 계속할까요?'))return;
-            rest('GET','works','select=*&id=eq.'+b.getAttribute('data-kid')).then(function(r){if(r&&r[0])openForm('works',r[0])}).catch(function(e){alert(e.message)});
-          }});
-        };
-        rest('GET','works','select=id,title,series_name,series_order,published&parent_id=eq.'+F.id+'&order=series_order.asc,created_at.asc').then(function(r){kids=r||[];drawKids()}).catch(function(e){list.textContent='갤러리를 불러오지 못했습니다: '+e.message});
-      }
-      add.onclick=function(){
-        if(!F.id){alert('먼저 이 대회를 저장한 뒤 하위 갤러리를 만들 수 있습니다.');return}
-        if(!confirm('이 대회 편집 창을 닫고 새 갤러리 작성 창을 엽니다. 이 창에서 저장하지 않은 내용은 사라집니다. 계속할까요?'))return;
-        var max=kids.reduce(function(m,x){return Math.max(m,x.series_order||0)},0);
-        var d=T.works.blank();
-        Object.assign(d,{parent_id:F.id,series_order:max+1,series_name:'',categories:(F.categories||[]).slice(),category:F.category,field:F.field,culture_type:F.culture_type||null,sports:(F.sports||[]).slice(),client:F.client||'',client_en:F.client_en||''});
-        openForm('works',d);
-      };
-      var mv=document.createElement('details');mv.style.marginTop='12px';mv.innerHTML='<summary style="cursor:pointer;font-size:13px;color:#6E6E73">이 작품을 다른 대회의 하위 갤러리로 넣기</summary>';
-      var mb=document.createElement('div');mb.style.marginTop='8px';mv.appendChild(mb);parentPicker(mb);sw.appendChild(mv);
+      var ob=document.createElement('button');ob.type='button';ob.className='btn line sm';ob.textContent='\ud83d\udcc1 갤러리 폴더 열기';
+      ob.onclick=function(){if(!F.id){alert('먼저 이 프로젝트를 저장하면 갤러리 폴더를 열 수 있습니다.');return}if(!confirm('이 편집 창을 닫고 갤러리 폴더를 엽니다. 저장하지 않은 내용은 사라집니다. 계속할까요?'))return;close();wnav(F.id)};
+      sw.appendChild(ob);sw.appendChild(note('작업물 목록에서 카드의 “\ud83d\udcc1 갤러리” 버튼으로도 열 수 있습니다. 폴더 안에서 갤러리를 추가하고 끌어서 순서를 바꿉니다. 다른 프로젝트 카드의 “\ud83d\udcc1 갤러리” 버튼 위에 카드를 끌어놓으면 그 폴더로 들어갑니다.'));
     }
   }
   else if(type==='select'){inp=document.createElement('select');inp.innerHTML=o.opts.map(function(x){return '<option value="'+x[0]+'"'+(F[key]===x[0]?' selected':'')+'>'+esc(x[1])+'</option>'}).join('');inp.onchange=function(){F[key]=this.value};w.appendChild(inp)}
