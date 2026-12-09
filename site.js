@@ -150,8 +150,6 @@ function bindLists(){
   if(cl)jobs.push(getData('clients','select=*&published=eq.true&order=sort_order.asc').then(function(r){r=r.filter(function(c){return c.logo_url});if(r.length){cl.innerHTML=r.map(function(c){return clientItem(c)}).join('');
     /* 고객사 수에 맞춰 열 수: 5의 배수는 5열, 4의 배수는 4열, 그 밖에는 마지막 줄 빈칸이 적은 쪽(같으면 5열). 4열은 칸 크기를 유지하고 폭만 좁힌다 */
     var n=r.length,cc=n%5===0?5:n%4===0?4:((4-n%4)%4<(5-n%5)%5?4:5);cl.style.setProperty('--cc',cc);cl.style.maxWidth=cc===4?'900px':'';cl.style.marginLeft=cl.style.marginRight='auto'}}));
-  var pn=$('[data-sb="position-names"]');
-  if(pn)jobs.push(getData('career_positions','select=*&is_open=eq.true&order=sort_order.asc').then(function(r){if(r.length)pn.innerHTML=r.map(function(p,i){return '<li><i>'+(i<9?'0':'')+(i+1)+'</i>'+esc(p.title)+'</li>'}).join('')}));
   var ps=$('[data-sb="positions"]');
   if(ps)jobs.push(getData('career_positions','select=*&is_open=eq.true&order=sort_order.asc').then(function(r){if(r.length)ps.innerHTML=r.map(positionCard).join('')}));
   if($('[data-sb="career-headline"]'))jobs.push(getData('site_settings','select=*').then(function(rows){
