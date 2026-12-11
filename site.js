@@ -76,8 +76,8 @@ var SPN={lacrosse:'라크로스',basketball:'농구',tabletennis:'탁구',futsal
 var WORK_CATEGORY_LABELS={marketing:'마케팅 기획',branding:'브랜딩 · 디자인',photo:'사진',video:'영상'};
 var WORK_CARD_CATEGORY_LABELS={marketing:'마케팅',branding:'브랜딩',photo:'사진',video:'영상'};
 function workCardMeta(w,categories){
-  var kinds=(w.sports||[]).map(function(key){return Object.prototype.hasOwnProperty.call(SPN,key)?SPN[key]:key});
-  if(!kinds.length&&w.culture_type)kinds.push(CTN[w.culture_type]||w.culture_type);
+  var kinds=(w.sports||[]).filter(function(key){return key!=='other'}).map(function(key){return Object.prototype.hasOwnProperty.call(SPN,key)?SPN[key]:key});
+  if(!kinds.length&&w.culture_type&&w.culture_type!=='other')kinds.push(CTN[w.culture_type]||w.culture_type);
   var services=Object.keys(WORK_CARD_CATEGORY_LABELS).filter(function(key){
     return categories.includes(key);
   }).map(function(key){return WORK_CARD_CATEGORY_LABELS[key]});
@@ -629,7 +629,8 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fit
       showOptions('svc',state.svc,T.category,'',[{options:categories}]);
       var kinds=[];
       function addKinds(prefix,attribute,separator,labels,group,selection){
-        var values=facetValues(inField,attribute,separator,selection);
+        var hidden=['other'];
+        var values=facetValues(inField,attribute,separator,selection).filter(function(value){return !hidden.includes(value)});
         var ordered=Object.keys(labels).filter(function(value){return values.includes(value)});
         values.forEach(function(value){if(!ordered.includes(value))ordered.push(value)});
         if(!ordered.length)return;
