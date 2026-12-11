@@ -258,18 +258,18 @@ function move(k,rows,i,dir){
 /* ---------- 입력 폼 ---------- */
 function openForm(k,data){
   var d=T[k],isNew=!data.id,F=data;
-  Promise.all([(k==='news'||k==='works')?rest('GET','works','select=id,title,category,parent_id&order=title.asc'):null,(k==='works'||k==='news')?rest('GET','team_members','select=name&order=sort_order.asc'):null]).then(function(ex){
+  Promise.all([(k==='news'||k==='works')?rest('GET','works','select=id,title,category,parent_id'+(k==='works'?',sports':'')+'&order=title.asc'):null,(k==='works'||k==='news')?rest('GET','team_members','select=name&order=sort_order.asc'):null]).then(function(ex){
     var works=ex[0]||[],team=ex[1]||[];
     var h='<div class="ov"><div class="panel"><h3>'+esc(d.title)+(isNew?' 추가':' 수정')+'</h3><div id="fe"></div><div class="err" id="ferr"></div><div class="foot"><button class="btn line" id="cancel">취소</button><button class="btn" id="save">저장</button></div></div></div>';
     $('#modal').innerHTML=h;
     var F0=JSON.parse(JSON.stringify(F));
     var box=$('#fe');
     if(!document.getElementById('fg-css')){var gs=document.createElement('style');gs.id='fg-css';gs.textContent='.fg-h{margin:26px 0 12px;padding-top:18px;border-top:1px solid #E5E5EA;font-size:15px;font-weight:700;color:#1D1D1F}#fe>.fg-h:first-child{margin-top:4px;padding-top:0;border-top:0}.panel.wide{max-width:1180px}.fcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0;align-items:stretch}.fcol>.fg-h:first-child{margin-top:4px;padding-top:0;border-top:0}.fcol:first-child{padding-right:40px}.fcol:last-child{padding-left:40px;border-left:1px solid #E5E5EA}@media(max-width:960px){.fcols{grid-template-columns:1fr}.fcol:first-child{padding-right:0}.fcol:last-child{padding-left:0;border-left:0}.fcol:last-child>.fg-h:first-child{margin-top:26px;padding-top:18px;border-top:1px solid #E5E5EA}}details.fg{margin:22px 0 0;border:1px solid #E5E5EA;border-radius:12px;padding:0 16px;background:#FAFAFA}details.fg>summary{cursor:pointer;padding:14px 0;font-size:14px;font-weight:600;color:#6E6E73;list-style:none}details.fg>summary::-webkit-details-marker{display:none}details.fg>summary:before{content:"▸ ";color:#86868B}details.fg[open]>summary:before{content:"▾ "}details.fg[open]{padding-bottom:12px}';document.head.appendChild(gs)}
-    var cur=box,conds=[],cols=null;
+    var cur=box,conds=[],cols=null,commitSport=null;
     if(d.fields.some(function(f){return f[0]==='_g'&&(f[2]==='L'||f[2]==='R')})){$('.panel').classList.add('wide');cols=document.createElement('div');cols.className='fcols';cols.innerHTML='<div class="fcol"></div><div class="fcol"></div>';box.appendChild(cols)}
     d.fields.forEach(function(f){
       if(f[0]==='_g'){if(f[2]==='fold'){var dt=document.createElement('details');dt.className='fg';dt.innerHTML='<summary>'+esc(f[1])+'</summary>';box.appendChild(dt);cur=dt}else{var par=cols&&(f[2]==='L'||f[2]==='R')?cols.children[f[2]==='L'?0:1]:box;var hh=document.createElement('div');hh.className='fg-h';hh.textContent=f[1];par.appendChild(hh);cur=par}return}
-      var el=field(f,F,{works:works,team:team});cur.appendChild(el);if(f[3]&&f[3].when)conds.push([el,f[3].when]);
+      var el=field(f,F,{works:works,team:team});cur.appendChild(el);if(f[0]==='sports')commitSport=el.commitSport;if(f[3]&&f[3].when)conds.push([el,f[3].when]);
     });
     function refresh(){conds.forEach(function(c){c[0].style.display=c[1](F)?'':'none'})}
     refresh();['change','input','click'].forEach(function(ev){box.addEventListener(ev,function(){setTimeout(refresh,0)})});
@@ -284,6 +284,7 @@ function openForm(k,data){
     }
     $('.ov').addEventListener('mousedown',function(e){if(e.target===this&&confirm('작성 중인 내용이 사라집니다. 닫을까요?'))close()});
     $('#save').onclick=function(){
+      if(commitSport&&F.field!=='culture')commitSport();
       var btn=this;btn.disabled=true;btn.textContent='저장 중…';$('#ferr').textContent='';
       var body={};d.fields.forEach(function(f){if(f[0].charAt(0)==='_')return;body[f[0]]=F[f[0]]===undefined?null:F[f[0]]});
       ['published_at','work_id','url','thumbnail_url'].forEach(function(n){if(body[n]==='')body[n]=null});
@@ -359,11 +360,55 @@ function field(f,F,ctx){
     inp.innerHTML=opts.map(function(o){return '<option value="'+esc(o[0])+'"'+((F[key]||'')===o[0]?' selected':'')+'>'+esc(o[1])+'</option>'}).join('');
     inp.onchange=function(){F[key]=this.value||null};w.appendChild(inp)}
   else if(type==='sports'){
-    var SPL=[['lacrosse','라크로스'],['basketball','농구'],['tabletennis','탁구'],['futsal','풋살'],['baseball','야구'],['football','축구'],['flagfootball','플래그풋볼'],['rugby','럭비'],['other','기타']];
-    var sw=document.createElement('div');sw.style.cssText='display:flex;flex-wrap:wrap;gap:16px';
-    SPL.forEach(function(c){var l=document.createElement('label');l.className='chk';l.style.margin='0';l.innerHTML='<input type="checkbox" '+((F[key]||[]).indexOf(c[0])>=0?'checked':'')+'><span>'+esc(c[1])+'</span>';
-      l.firstChild.onchange=function(){var a=(F[key]||[]).filter(function(x){return x!==c[0]});if(this.checked)a.push(c[0]);F[key]=SPL.map(function(x){return x[0]}).filter(function(x){return a.indexOf(x)>=0})};sw.appendChild(l)});
-    w.appendChild(sw);
+    var presets=[['lacrosse','라크로스'],['basketball','농구'],['tabletennis','탁구'],['futsal','풋살'],['baseball','야구'],['football','축구'],['flagfootball','플래그풋볼'],['rugby','럭비'],['other','기타']];
+    var choices=new Map(presets);
+    function addSavedSport(name){
+      if(typeof name==='string'&&name.trim()&&!choices.has(name))choices.set(name,name);
+    }
+    (ctx.works||[]).forEach(function(work){(work.sports||[]).forEach(addSavedSport)});
+    (F[key]||[]).forEach(addSavedSport);
+
+    var options=document.createElement('div');
+    options.style.cssText='display:flex;flex-wrap:wrap;gap:10px 16px';
+    function drawSports(){
+      options.replaceChildren();
+      choices.forEach(function(label,value){
+        var chip=document.createElement('label');chip.className='chk';chip.style.margin='0';
+        var checkbox=document.createElement('input');checkbox.type='checkbox';
+        checkbox.checked=(F[key]||[]).includes(value);
+        checkbox.onchange=function(){
+          var selected=(F[key]||[]).filter(function(name){return name!==value});
+          if(checkbox.checked)selected.push(value);
+          F[key]=selected;
+        };
+        chip.append(checkbox,document.createTextNode(label));options.appendChild(chip);
+      });
+    }
+
+    var row=document.createElement('div');row.style.cssText='display:flex;gap:8px;margin-top:10px';
+    var input=document.createElement('input');input.type='text';input.maxLength=60;
+    input.placeholder='예: 피클볼, 아이스하키';input.setAttribute('aria-label','종목 직접 입력');
+    input.style.cssText='flex:1;min-width:0';
+    var add=document.createElement('button');add.type='button';add.className='btn line';add.textContent='종목 추가';
+    add.style.whiteSpace='nowrap';
+    function comparable(name){return name.normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase()}
+    function commitSport(){
+      var name=input.value.normalize('NFC').trim().replace(/\s+/g,' ');
+      if(!name)return;
+      var match=Array.from(choices).find(function(pair){
+        return comparable(pair[0])===comparable(name)||comparable(pair[1])===comparable(name);
+      });
+      var value=match?match[0]:name;
+      if(!match)choices.set(value,value);
+      if(!(F[key]||[]).includes(value))F[key]=(F[key]||[]).concat(value);
+      input.value='';drawSports();
+    }
+    add.onclick=function(){commitSport();input.focus()};
+    input.onkeydown=function(event){
+      if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229){event.preventDefault();commitSport()}
+    };
+    w.commitSport=commitSport;
+    row.append(input,add);w.append(options,row);drawSports();
   }
   else if(type==='cats'){
     var cs=Array.isArray(F[key])&&F[key].length?F[key]:(F[key]=[F.category||'photo']);

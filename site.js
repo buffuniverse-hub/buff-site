@@ -76,7 +76,7 @@ var SPN={lacrosse:'라크로스',basketball:'농구',tabletennis:'탁구',futsal
 var WORK_CATEGORY_LABELS={marketing:'마케팅 기획',branding:'브랜딩 · 디자인',photo:'사진',video:'영상'};
 var WORK_CARD_CATEGORY_LABELS={marketing:'마케팅',branding:'브랜딩',photo:'사진',video:'영상'};
 function workCardMeta(w,categories){
-  var kinds=(w.sports||[]).map(function(key){return SPN[key]||key});
+  var kinds=(w.sports||[]).map(function(key){return Object.prototype.hasOwnProperty.call(SPN,key)?SPN[key]:key});
   if(!kinds.length&&w.culture_type)kinds.push(CTN[w.culture_type]||w.culture_type);
   var services=Object.keys(WORK_CARD_CATEGORY_LABELS).filter(function(key){
     return categories.includes(key);
@@ -86,7 +86,7 @@ function workCardMeta(w,categories){
 function worksHtml(r){return r.map(function(w){return workCard(w,true)}).join('')}
 function workCard(w,showMeta){
   var categories=Array.isArray(w.categories)&&w.categories.length?w.categories:[w.category];
-  return '<a href="'+esc(wHref(w))+'" data-cat="'+esc(categories.join(' '))+'" data-field="'+esc(w.field||'sports')+'" data-ctype="'+esc(w.culture_type||'')+'" data-sport="'+esc((w.sports||[]).join(' '))+'" data-year="'+esc(wYear(w))+'" data-mem="'+esc((w.members||[]).join('|'))+'" style="flex: 1 1 480px; min-width: 0; text-decoration: none; display: flex; flex-direction: column; align-items: stretch; text-align: center; gap: 8px; cursor: pointer">'
+  return '<a href="'+esc(wHref(w))+'" data-cat="'+esc(categories.join(' '))+'" data-field="'+esc(w.field||'sports')+'" data-ctype="'+esc(w.culture_type||'')+'" data-sports="'+esc(JSON.stringify(w.sports||[]))+'" data-year="'+esc(wYear(w))+'" data-mem="'+esc((w.members||[]).join('|'))+'" style="flex: 1 1 480px; min-width: 0; text-decoration: none; display: flex; flex-direction: column; align-items: stretch; text-align: center; gap: 8px; cursor: pointer">'
   +'<div style="position: relative; overflow: hidden; border-radius: 18px; background: #F5F5F7; margin-bottom: 16px; aspect-ratio: 16 / 9; width: 100%"><img draggable="false" src="'+esc(thumbOf(w))+'" alt="'+esc(w.title)+'" style="pointer-events: none; display: block; width: 100%; height: 100%; object-fit: cover; object-position: '+tx(w)+'% '+ty(w)+'%; transform: scale('+tz(w)/100+'); transform-origin: '+tx(w)+'% '+ty(w)+'%"></div>'
   +'<span title="'+esc(w.title)+'" style="pointer-events: none; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; font-size: 24px; font-weight: 700; line-height: 1.3; letter-spacing: -0.01em; color: #1D1D1F">'+esc(w.title)+'</span>'
   +'<span class="wm" style="pointer-events: none; font-size: 17px">'+esc(showMeta===true?workCardMeta(w,categories):tagOf(w))+'</span></a>';
@@ -572,7 +572,11 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fit
     [section,section&&section.previousElementSibling].forEach(function(el){if(el)el.classList.add('plf')});
 
     function cardField(card){return card.getAttribute('data-field')||'sports'}
-    function has(card,attribute,value,separator){return (card.getAttribute(attribute)||'').split(separator).includes(value)}
+    function cardValues(card,attribute,separator){
+      var sports=attribute==='data-sport'&&card.getAttribute('data-sports');
+      return sports?JSON.parse(sports):(card.getAttribute(attribute)||'').split(separator);
+    }
+    function has(card,attribute,value,separator){return cardValues(card,attribute,separator).includes(value)}
     function pass(card,skip){
       return (skip==='f'||state.f==='all'||cardField(card)===state.f)
         &&(skip==='svc'||!state.svc||has(card,'data-cat',state.svc,' '))
@@ -614,7 +618,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fit
     function facetValues(cards,attribute,separator,selection){
       var values=new Set();
       cards.forEach(function(card){
-        (card.getAttribute(attribute)||'').split(separator).forEach(function(value){if(value)values.add(value)});
+        cardValues(card,attribute,separator).forEach(function(value){if(value)values.add(value)});
       });
       if(selection)values.add(selection);
       return Array.from(values);
@@ -631,7 +635,7 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fit
         if(!ordered.length)return;
         kinds.push({
           label:state.f==='all'?group:'',
-          options:ordered.map(function(value){return [prefix+':'+value,labels[value]||value]})
+          options:ordered.map(function(value){return [prefix+':'+value,Object.prototype.hasOwnProperty.call(labels,value)?labels[value]:value]})
         });
       }
       if(state.f!=='culture')addKinds('sp','data-sport',' ',SPN,T.sports,state.sp);
