@@ -1,4 +1,4 @@
-/* BUFF CSR — About / Careers 디자인 규칙 + 사진 중심 구성 (v6)
+/* BUFF CSR — About / Careers 디자인 규칙 + 사진 중심 구성 (v7)
    색: #1D1D1F #424245 #6E6E73 #D2D2D7 #F5F5F7 / 다크 #111 / 점 포인트 #E5533F
    사진 규칙: 모든 프레임을 원본 비율(3:2)에 맞춰 크롭 없이 표시, 글자는 사진 위에 올리지 않음 */
 .csr-main{color:#1d1d1f;font-size:17px;line-height:1.47;background:#fff;word-break:keep-all}
@@ -27,6 +27,8 @@
 
 /* 제목 속 BUFF 로고 — About(.ab-h img)과 동일 */
 .csr-main .csr-logo{display:inline-block;width:auto;height:.78em;object-fit:contain;vertical-align:baseline;transform:translateY(.02em)}
+/* 한글 조사(가·와) 앞에서 로고와 글자가 붙지 않게 여백 */
+html:not([lang=en]) .csr-main .csr-logo{margin-right:.16em}
 
 /* 공통: 사진 프레임은 3:2(원본 비율) */
 .csr-main img{width:100%;height:100%;object-fit:cover}
