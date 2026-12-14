@@ -1,4 +1,4 @@
-/* BUFF CSR — 대학 스포츠 미디어 지원 프로그램 (v17)
+/* BUFF CSR — 대학 스포츠 미디어 지원 프로그램 (v19)
    About / Careers 규칙: #1D1D1F #424245 #6E6E73 #D2D2D7 #F5F5F7, 포인트 #E5533F
    사진: 모든 프레임 3:2 원본 비율, 글자는 사진 위에 올리지 않음 */
 .csr-main{color:#1d1d1f;font-size:17px;line-height:1.6;background:#fff;word-break:keep-all}
@@ -15,7 +15,7 @@
 .csr-hero p{font-size:15px;line-height:1.4;font-weight:500;margin:0;color:#1d1d1f}
 
 .csr-sec{padding:112px 0 0}
-.csr-sec.first{padding-top:80px}
+.csr-sec.first{padding-top:56px}
 .csr-head{text-align:center}
 .csr-label{display:block;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:#6e6e73}
 .csr-head h2{margin-top:14px;font-size:clamp(26px,3.6vw,44px);font-weight:700;line-height:1.3;letter-spacing:-.02em;text-wrap:balance}
@@ -112,7 +112,7 @@ html:not([lang=en]) .csr-main .csr-logo{margin-right:.16em}
 .csr-note{font-size:13px;line-height:1.6;color:#6e6e73}
 .csr-copy{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:#f5f5f7;border-radius:12px;font-size:15px;font-weight:600}
 .csr-copy button{border:0;background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:inset 0 0 0 1px #d2d2d7}
-.csr-terms{grid-column:1 / -1;border-top:1px solid #d2d2d7;padding-top:24px}
+.csr-terms{grid-column:1 / -1;border-top:0;background:#f5f5f7;border-radius:18px;padding:28px 32px}
 .csr-terms .csr-dots{display:flex;flex-direction:column;gap:6px}
 .csr-agree{display:flex;align-items:flex-start;gap:8px;padding:12px 14px;border:1px solid #d2d2d7;border-radius:12px;font-size:14px;line-height:1.55;cursor:pointer}
 .csr-agree input{flex:0 0 18px;width:18px;height:18px;margin-top:1px;accent-color:#1d1d1f}
@@ -121,3 +121,4 @@ html:not([lang=en]) .csr-main .csr-logo{margin-right:.16em}
 /* 사진 모서리의 BUFF 워터마크가 보이지 않도록 반대쪽 기준으로 12% 확대 */
 .csr-main .wm-l{transform:scale(1.12);transform-origin:100% 50%}
 .csr-main .wm-r{transform:scale(1.3);transform-origin:15% 50%}
+.csr-main .wm-b{transform:scale(1.09);transform-origin:50% 0}
