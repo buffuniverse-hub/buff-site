@@ -1,4 +1,4 @@
-/* BUFF CSR — 대학 스포츠 미디어 지원 프로그램 (v20)
+/* BUFF CSR — 대학 스포츠 미디어 지원 프로그램 (v21)
    About / Careers 규칙: #1D1D1F #424245 #6E6E73 #D2D2D7 #F5F5F7, 포인트 #E5533F
    사진: 모든 프레임 3:2 원본 비율, 글자는 사진 위에 올리지 않음 */
 .csr-main{color:#1d1d1f;font-size:17px;line-height:1.6;background:#fff;word-break:keep-all}
@@ -123,7 +123,12 @@ html:not([lang=en]) .csr-main .csr-logo{margin-right:.16em}
 .csr-main .wm-r{transform:scale(1.3);transform-origin:15% 50%}
 .csr-main .wm-b{transform:scale(1.09);transform-origin:50% 0}
 
-/* 개요 3열·지원 조건: 페이지의 다른 제목처럼 가운데 정렬 */
-.csr-overview .csr-col{text-align:center}
-.csr-overview .csr-dots li{justify-content:center}
+/* 개요: 3개 박스 + 지원 조건 박스, 가운데 정렬 */
+.csr-overview{gap:16px}
+.csr-overview .csr-col{border-top:0;background:#f5f5f7;border-radius:18px;padding:32px 24px 34px;text-align:center}
+.csr-overview .csr-col h3{font-size:20px}
+.csr-overview .csr-col .csr-dots{margin-top:16px;gap:4px}
+.csr-overview .csr-dots li{justify-content:center;font-size:16px;color:#424245}
 .csr-overview .csr-dots li::before{display:none}
+.csr-overview .csr-terms{background:#fff;box-shadow:inset 0 0 0 1px #d2d2d7;padding:28px 32px}
+.csr-overview .csr-terms h3{font-size:18px}
