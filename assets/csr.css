@@ -1,4 +1,4 @@
-/* BUFF CSR — 대학 스포츠 미디어 지원 프로그램 (v16)
+/* BUFF CSR — 대학 스포츠 미디어 지원 프로그램 (v17)
    About / Careers 규칙: #1D1D1F #424245 #6E6E73 #D2D2D7 #F5F5F7, 포인트 #E5533F
    사진: 모든 프레임 3:2 원본 비율, 글자는 사진 위에 올리지 않음 */
 .csr-main{color:#1d1d1f;font-size:17px;line-height:1.6;background:#fff;word-break:keep-all}
@@ -72,7 +72,7 @@ html:not([lang=en]) .csr-main .csr-logo{margin-right:.16em}
 .csr-main a:focus-visible{outline:3px solid #e5533f;outline-offset:2px}
 
 @media(max-width:860px){
- .csr-overview,.csr-cases,.csr-terms .csr-dots{grid-template-columns:1fr}
+ .csr-overview,.csr-cases{grid-template-columns:1fr}
 }
 @media(max-width:700px){
  .csr-wrap{padding:0 20px}
@@ -113,7 +113,7 @@ html:not([lang=en]) .csr-main .csr-logo{margin-right:.16em}
 .csr-copy{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:#f5f5f7;border-radius:12px;font-size:15px;font-weight:600}
 .csr-copy button{border:0;background:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;box-shadow:inset 0 0 0 1px #d2d2d7}
 .csr-terms{grid-column:1 / -1;border-top:1px solid #d2d2d7;padding-top:24px}
-.csr-terms .csr-dots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px 40px}
+.csr-terms .csr-dots{display:flex;flex-direction:column;gap:6px}
 .csr-agree{display:flex;align-items:flex-start;gap:8px;padding:12px 14px;border:1px solid #d2d2d7;border-radius:12px;font-size:14px;line-height:1.55;cursor:pointer}
 .csr-agree input{flex:0 0 18px;width:18px;height:18px;margin-top:1px;accent-color:#1d1d1f}
 .csr-agree.bad{border-color:#e5533f}
