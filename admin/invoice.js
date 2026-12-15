@@ -180,7 +180,7 @@ function draw(keep){
   m.querySelector('.ivform').addEventListener('input',function(e){var t=e.target,k=t.getAttribute('data-k');
     if(k){S[k]=t.value;if(k==='disc'){S.disc=t.value.replace(/[^\d.]/g,'');t.value=fmtNum(S.disc)}
       var f=m.querySelector('[data-k=due]'),sel=m.querySelector('[data-k=ts]'),tm=document.getElementById('ivterms');
-      if(qt()){}else if(k==='ts'){if(t.value==='custom'){m.querySelector('[data-k=terms]').value=S.terms}else{S.terms=termText(t.value);S.due=t.value==='0'?S.issue:addTo(S.issue,+t.value);f.value=S.due}}
+      if(qt()){if(k==='ts'){if(t.value==='custom'){m.querySelector('[data-k=terms]').value=S.terms}else{S.terms=termText(t.value)}}}else if(k==='ts'){if(t.value==='custom'){m.querySelector('[data-k=terms]').value=S.terms}else{S.terms=termText(t.value);S.due=t.value==='0'?S.issue:addTo(S.issue,+t.value);f.value=S.due}}
       else if(k==='issue'&&S.ts!=='custom'){S.due=S.ts==='0'?S.issue:addTo(S.issue,+S.ts);f.value=S.due}
       else if(k==='due'&&S.ts!=='custom'&&(S.ts==='0'?S.due!==S.issue:S.due!==addTo(S.issue,+S.ts))){S.ts='custom';S.terms=S.terms;sel.value='custom'}
       tm.classList.toggle('hide',S.ts!=='custom');

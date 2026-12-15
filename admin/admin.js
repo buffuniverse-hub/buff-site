@@ -161,6 +161,7 @@ function drawTabs(){
   subTabs.hidden=!careers;
   if(careers)renderTabs(subTabs,CAREER_TABS,cur);
 }
+function fnReady(n){return new Promise(function(res,rej){var i=0;(function w(){if(typeof window[n]==='function')return res(window[n]);if(i++>100)return rej(new Error(n+' 로드 실패'));setTimeout(w,50)})()})}
 function go(k,fromHash){
   var request=++navigation, documents=DOC_TABS[k];
   window.buffRoute.nav=fromHash?'hash':'click';
@@ -170,9 +171,9 @@ function go(k,fromHash){
   cur=k;drawTabs();$('#main').innerHTML='<div class="empty">불러오는 중…</div>';
   settled.then(function(){
     if(request!==navigation)return;
-    if(documents)return window.openInvoiceTab(documents);
-    if(k==='contract')return window.openContractTab();
-    if(k==='partners')return window.openPartnersTab();
+    if(documents)return fnReady('openInvoiceTab').then(function(f){return f(documents)});
+    if(k==='contract')return fnReady('openContractTab').then(function(f){return f()});
+    if(k==='partners')return fnReady('openPartnersTab').then(function(f){return f()});
     if(k==='settings')return drawSettings();
     if(k==='home')return drawHome();
     return drawList(k);
